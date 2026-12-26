@@ -1,0 +1,27 @@
+name: compilar
+on:
+  workflow_dispatch:
+    inputs:
+      publicar: { description: publicar la descarga, type: boolean, default: false }
+permissions: { contents: write }
+jobs:
+  exe:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 8.0.x }
+      - run: dotnet publish exe/EditorTarjetas.csproj -c Release -o sale
+      - name: Zip
+        run: |
+          V=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' exe/EditorTarjetas.csproj); echo "V=$V" >> $GITHUB_ENV
+          ls -la sale; cp editor/*.html sale/
+          (cd sale && 7z a ../Editor-Tarjetas-$V.zip Editor-Tarjetas.exe && 7z a ../Editor-Tarjetas-HTML-$V.zip usaservicedogregistration_card_editor.html)
+      - uses: actions/upload-artifact@v4
+        with: { name: exe, path: sale/Editor-Tarjetas.exe, retention-days: 1 }
+      - name: Publicar
+        if: inputs.publicar
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release create "v$V" Editor-Tarjetas-*$V.zip --title "Editor de tarjetas $V" --notes "Programa para Windows y el mismo editor en HTML."

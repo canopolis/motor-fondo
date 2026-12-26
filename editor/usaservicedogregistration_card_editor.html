@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Service Dog ID Card Editor</title>
+<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f3f5f9;
+    min-height: 100vh;
+    padding: 18px;
+    color: #1c2740;
+  }
+  .topbar {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 18px;
+  }
+  .topbar-badge {
+    background: #1245CC; border-radius: 6px; padding: 6px 12px;
+    color: #fff; font-weight: bold; font-size: 13px; letter-spacing: .05em;
+  }
+  .topbar-sub { font-size: 11px; color: #5070a0; }
+  .layout { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
+
+  /* ── Panel ── */
+  .panel {
+    width: 275px; flex-shrink: 0;
+    background: #ffffff; border-radius: 12px; padding: 18px;
+    border: 1px solid #d5dcea;
+    box-shadow: 0 8px 32px rgba(20,40,90,.10);
+  }
+  .panel-title {
+    font-size: 10px; font-weight: bold; color: #3f5f9a;
+    letter-spacing: .12em; text-transform: uppercase; margin-bottom: 14px;
+  }
+  .field-wrap { margin-bottom: 11px; }
+  .field-label {
+    font-size: 10px; color: #40506a; font-weight: 600;
+    margin-bottom: 4px; display: flex; justify-content: space-between;
+  }
+  .field-hint { color: #8a95a8; font-weight: normal; font-size: 9px; }
+  .field-wrap input, .field-wrap textarea {
+    width: 100%; padding: 7px 9px;
+    background: #ffffff; border: 1px solid #c3cde0;
+    border-radius: 5px; font-size: 12px; color: #1c2740;
+    outline: none; font-family: inherit;
+    transition: border-color .15s;
+    resize: vertical;
+  }
+  .field-wrap input:focus, .field-wrap textarea:focus { border-color: #4477cc; }
+  .field-wrap select {
+    width: 100%; padding: 7px 9px;
+    background: #ffffff; border: 1px solid #c3cde0;
+    border-radius: 5px; font-size: 12px; color: #1c2740;
+    outline: none; font-family: inherit;
+    transition: border-color .15s;
+    appearance: none; -webkit-appearance: none;
+    cursor: pointer;
+  }
+  .field-wrap select:focus { border-color: #4477cc; }
+
+  .upload-label {
+    display: block; padding: 9px; cursor: pointer;
+    background: #f7f9fc; border: 1px dashed #a9b8d4;
+    border-radius: 6px; text-align: center; color: #4a6388;
+    font-size: 11px; transition: border-color .2s;
+  }
+  .upload-label:hover { border-color: #4477cc; }
+  .photo-thumb-row { margin-top: 7px; display: flex; align-items: center; gap: 8px; }
+  .photo-thumb { width: 58px; height: 40px; object-fit: cover; border-radius: 4px; border: 1px solid #c3cde0; }
+  .remove-btn {
+    font-size: 11px; color: #cc4444; background: none;
+    border: none; cursor: pointer; padding: 0;
+  }
+
+  .dl-btn {
+    width: 100%; padding: 11px 0; margin-top: 4px;
+    background: linear-gradient(135deg, #1a55dd, #0e3ab0);
+    color: #fff; border: none; border-radius: 7px;
+    font-weight: bold; font-size: 13px; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(26,85,221,.45);
+    transition: opacity .2s;
+  }
+  .dl-btn:disabled { background: #b4bdcc; box-shadow: none; cursor: not-allowed; }
+
+  .toast {
+    margin-top: 9px; padding: 7px 10px; border-radius: 5px;
+    font-size: 11px; text-align: center; display: none;
+  }
+  .toast.ok  { background: #e8f6e9; color: #1e7a24; border: 1px solid #a9d8ac; }
+  .toast.err { background: #fdeaea; color: #c62828; border: 1px solid #f0b0b0; }
+  .api-note { margin-top: 10px; text-align: center; font-size: 10px; color: #8a95a8; line-height: 1.6; }
+
+  /* ── Background removal ── */
+  .cut-status { margin-top: 7px; font-size: 11px; color: #40506a; line-height: 1.45; display: none; }
+  .cut-status.err { color: #c62828; }
+  .cut-btn {
+    margin-top: 7px; width: 100%; padding: 8px 0; display: none; cursor: pointer;
+    background: #ffffff; color: #1245CC; border: 1px solid #1245CC; border-radius: 6px;
+    font-size: 11px; font-weight: bold; font-family: inherit;
+  }
+  .key-box {
+    display: none; margin-top: 8px; padding: 10px; font-size: 11px; line-height: 1.5; color: #40506a;
+    background: #f7f9fc; border: 1px solid #c3cde0; border-radius: 6px;
+  }
+  .key-box a { color: #1245CC; }
+  .key-box input { margin-top: 7px; }
+  .key-link { margin-top: 7px; font-size: 10px; color: #4a6388; background: none; border: none; padding: 0; cursor: pointer; text-decoration: underline; font-family: inherit; }
+  .cut-overlay {
+    position: absolute; inset: 0; z-index: 2; display: none; align-items: center; justify-content: center;
+    background: rgba(255,255,255,.72); color: #1245CC; font-weight: bold; font-size: 24px; text-align: center; white-space: pre-line;
+  }
+
+  /* ── Preview pane ── */
+  .preview-pane { flex: 1; min-width: 300px; }
+  .preview-title {
+    font-size: 10px; font-weight: bold; color: #3f5f9a;
+    letter-spacing: .12em; text-transform: uppercase; margin-bottom: 10px;
+  }
+  .preview-outer {
+    position: relative; overflow: hidden;
+    box-shadow: 0 8px 40px rgba(20,40,90,.18);
+    border-radius: 6px; border: 1px solid #c3cde0;
+    /* size set by JS */
+  }
+  .preview-inner {
+    position: absolute; top: 0; left: 0;
+    transform-origin: top left;
+    /* width/height/transform set by JS */
+  }
+  .preview-sub { margin-top: 7px; font-size: 10px; color: #8a95a8; }
+
+  /* ── Card canvas ── */
+  #cardRoot {
+    width: 1013px; height: 638px;
+    position: relative; background: #fff;
+    font-family: Arial, Helvetica, sans-serif;
+    overflow: hidden;
+  }
+  .c-hdr, .c-ftr {
+    position: absolute; left: 0; width: 100%;
+    background: #1245CC;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .c-hdr { top: 0; height: 83px; }
+  .c-ftr { bottom: 0; height: 67px; }
+  .c-hdr span, .c-ftr span {
+    color: #fff; font-weight: bold; font-style: italic; white-space: nowrap;
+  }
+  .c-hdr span { font-size: 51px; }
+  .c-ftr span { font-size: 40px; }
+
+  .c-disc-wrap { position: absolute; top: 108px; left: 25px; }
+  .c-disc-line  { font-size: 18px; font-weight: bold; color: #000; line-height: 1.29; white-space: nowrap; }
+
+  .c-fields { position: absolute; left: 25px; }
+  .c-field-row { display: flex; align-items: center; position: absolute; left: 25px; }
+  .c-field-lbl { font-weight: bold; color: #000; font-size: 23px; width: 190px; flex-shrink: 0; }
+  .c-field-val { font-weight: bold; color: #000; font-size: 35px; white-space: nowrap; overflow: hidden; }
+
+  .c-verify { position: absolute; text-align: center; font-size: 22px; color: #000; line-height: 1.35; font-weight: bold; }
+
+  .c-photo {
+    position: absolute; background: transparent; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    z-index: 1;
+  }
+  .c-photo img { 
+    width: 100%; 
+    height: 100%; 
+    object-fit: contain; 
+    object-position: center center;
+    display: block; 
+  }
+  .c-photo-placeholder { 
+    color: #ccc; 
+    text-align: center; 
+    font-size: 24px; 
+    background: rgba(255,255,255,0.9);
+    padding: 20px;
+    border-radius: 8px;
+  }
+
+  #qrImg { position: absolute; display: block; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-badge">🐾 SERVICE DOG CARD EDITOR</div>
+  <div class="topbar-sub">CR80 · 1013 × 638 px · 300 dpi</div>
+</div>
+
+<div class="layout">
+
+  <!-- ── FORM PANEL ── -->
+  <div class="panel">
+    <div class="panel-title">✏️ Edit Fields</div>
+
+    <div class="field-wrap">
+      <div class="field-label"><span>Handler Name</span><span class="field-hint">uppercase</span></div>
+      <input id="f_name" type="text" value="AMBER LARNETT" oninput="render()" />
+    </div>
+    <div class="field-wrap">
+      <div class="field-label"><span>Animal Name</span><span class="field-hint">uppercase</span></div>
+      <input id="f_animal" type="text" value="ZEUS" oninput="render()" />
+    </div>
+    <div class="field-wrap">
+      <div class="field-label"><span>Breed</span><span class="field-hint">uppercase</span></div>
+      <input id="f_breed" type="text" value="GERMAN SHEPHERD DOG" oninput="render()" />
+    </div>
+    <div class="field-wrap">
+      <div class="field-label"><span>Disability</span></div>
+      <select id="f_disability" onchange="render()">
+        <option value="Arthritis (severe)">Arthritis (severe)</option>
+        <option value="Ataxia (poor balance)">Ataxia (poor balance)</option>
+        <option value="Autism">Autism</option>
+        <option value="Blindness or Impaired Vision">Blindness or Impaired Vision</option>
+        <option value="Cardio/Pulmonary Disease">Cardio/Pulmonary Disease</option>
+        <option value="Cerebral Palsy">Cerebral Palsy</option>
+        <option value="Deafness or Impaired Hearing">Deafness or Impaired Hearing</option>
+        <option value="Diabetes">Diabetes</option>
+        <option value="Life Threatening Allergies/Anaphylaxis">Life Threatening Allergies/Anaphylaxis</option>
+        <option value="Multiple Sclerosis (M.S.)">Multiple Sclerosis (M.S.)</option>
+        <option value="Neurological Disorders">Neurological Disorders</option>
+        <option value="Physical Mobility Issues">Physical Mobility Issues</option>
+        <option value="Psychiatric Disabilities">Psychiatric Disabilities</option>
+        <option value="Seizure Disorders (Epilepsy)">Seizure Disorders (Epilepsy)</option>
+        <option value="Severe Allergy Alert">Severe Allergy Alert</option>
+        <option value="Spina Bifida">Spina Bifida</option>
+        <option value="Spinal Cord/Head Trauma">Spinal Cord/Head Trauma</option>
+        <option value="Stroke">Stroke</option>
+      </select>
+    </div>
+    <div class="field-wrap">
+      <div class="field-label"><span>ID Number</span></div>
+      <input id="f_id" type="text" value="123456789" oninput="render()" />
+    </div>
+
+    <div class="field-wrap">
+      <div class="field-label"><span>QR Code URL / Data</span></div>
+      <input id="f_qr" type="text" value="https://www.usaservicedogregistration.com" oninput="updateQR()" />
+    </div>
+
+    <div class="field-wrap">
+      <div class="field-label"><span>Verify Line (text)</span></div>
+      <input id="f_vline" type="text" value="To Verify Registration Visit Online or Scan QR Code" oninput="render()" />
+    </div>
+    <div class="field-wrap">
+      <div class="field-label"><span>Verify Link (your URL/text)</span></div>
+      <input id="f_vlink" type="text" value="www.usaservicedogregistration.com" oninput="render()" />
+    </div>
+
+    <div class="field-wrap" style="margin-top:6px">
+      <div class="field-label">Dog Photo</div>
+      <label class="upload-label" id="uploadLabel">
+        <span id="uploadLabelText">📷 Upload Dog Photo</span>
+        <input type="file" accept="image/*" id="photoInput" style="display:none" onclick="this.value=''" onchange="loadPhoto(event)" />
+      </label>
+      <div class="photo-thumb-row" id="thumbRow" style="display:none">
+        <img class="photo-thumb" id="thumbImg" src="" alt="thumb" />
+        <button class="remove-btn" onclick="removePhoto()">✕ Remove</button>
+      </div>
+      <div class="cut-status" id="cutStatus" role="status"></div>
+      <button type="button" class="cut-btn" id="cutBtn" onclick="cutPhoto()">Remove background</button>
+      <div class="key-box" id="keyBox">
+        1. Open <a target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new?name=Card-Editor&amp;description=Background+removal&amp;contents=write&amp;actions=write">Create the key on GitHub</a>.<br>
+        2. In Repository access choose "Only select repositories" and mark motor-fondo.<br>
+        3. Press Generate token, copy it and paste it here.
+        <input id="engineKey" type="password" autocomplete="off" spellcheck="false" aria-label="GitHub key" />
+        <button type="button" class="cut-btn" style="display:block" id="keySave" onclick="saveEngineKey()">Connect</button>
+      </div>
+      <button type="button" class="key-link" onclick="toggleKeyBox()">Background removal key</button>
+    </div>
+
+    <div class="field-wrap" style="margin-top:6px">
+      <div class="field-label">Logo Watermark</div>
+      <label class="upload-label" id="logoUploadLabel">
+        <span id="logoUploadLabelText">🔰 Upload Watermark Logo</span>
+        <input type="file" accept="image/*" id="logoInput" style="display:none" onclick="this.value=''" onchange="loadLogo(event)" />
+      </label>
+      <div class="photo-thumb-row" id="logoThumbRow" style="display:none">
+        <img class="photo-thumb" id="logoThumbImg" src="" alt="logo thumb" style="background:#eee;object-fit:contain;" />
+        <button class="remove-btn" onclick="removeLogo()">✕ Remove</button>
+      </div>
+      <div style="margin-top:7px;">
+        <div class="field-label"><span>Watermark Opacity</span></div>
+        <select id="wmOpacity" onchange="updateWatermarkOpacity()" style="width:100%;padding:7px 9px;background:#ffffff;border:1px solid #c3cde0;border-radius:5px;font-size:12px;color:#1c2740;outline:none;appearance:none;-webkit-appearance:none;">
+          <option value="0.25" selected>25%</option>
+          <option value="0.30">30%</option>
+          <option value="0.35">35%</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="dl-btn" id="dlBtn" onclick="downloadPNG()">⬇ Download Print-Ready PNG</button>
+    <div class="toast" id="toast"></div>
+    <div class="api-note">QR: client-side · ECC-H · no internet needed</div>
+  </div>
+
+  <!-- ── PREVIEW PANE ── -->
+  <div class="preview-pane">
+    <div class="preview-title">👁 Live Preview</div>
+    <div class="preview-outer" id="previewOuter">
+      <div class="preview-inner" id="previewInner">
+
+        <!-- THE CARD -->
+        <div id="cardRoot">
+          <img id="watermarkLogo" src="" alt="" style="
+            position:absolute;
+            top:50%;left:50%;
+            transform:translate(-50%,-50%);
+            width:950px;height:490px;
+            object-fit:contain;
+            opacity:0.25;
+            pointer-events:none;
+            z-index:0;
+            display:none;
+          " />
+          <div class="c-hdr"><span>SERVICE DOG</span></div>
+
+          <div class="c-disc-wrap" id="discWrap"></div>
+
+          <!-- Field rows injected by JS -->
+          <div id="fieldRows"></div>
+
+          <div class="c-verify" id="verifyDiv"></div>
+
+          <div class="c-photo" id="photoBox">
+            <div class="c-photo-placeholder" id="photoPlaceholder">🐕<br><small style="font-size:14px;font-weight:bold">Dog Photo</small></div>
+            <div class="cut-overlay" id="cutOverlay"></div>
+          </div>
+
+          <img id="qrImg" crossorigin="anonymous" src="" alt="QR Code" />
+
+          <div class="c-ftr"><span>Full Access Required by Law</span></div>
+        </div>
+
+      </div>
+    </div>
+    <div class="preview-sub" id="previewSub"></div>
+  </div>
+</div>
+
+<script>
+// ── Layout constants (all in card px) ──────────────────────────────────
+const CW = 1013, CH = 638;
+const BLUE = "#1245CC";
+const GOLD = "#000000";
+
+const HH   = Math.round(CH * 0.13);   // header height
+const FH   = Math.round(CH * 0.105);  // footer height
+const PAD  = Math.round(CW * 0.025);
+const RCW  = Math.round(CW * 0.365);  // right column width
+const DFS  = Math.round(CW * 0.0175); // disclaimer font size
+const LFS  = Math.round(CW * 0.0225); // label font size
+const VFS  = Math.round(CW * 0.0345); // value font size
+const VFS2 = Math.round(CW * 0.022); // verify font size
+const LCW  = Math.round(CW * 0.187);  // label col width
+
+const DISC = [
+  "Handler of this Service Dog ID card meets one of the",
+  "requirements under ADA; Americans with Disabilities Act,",
+  "Air Carrier Act or the Rehabilitation Act of 1973.",
+  "The Service Dog and Handler qualify for Full",
+  "Access to all Public Places.",
+];
+
+const DISC_H     = Math.round(DFS * 1.29 * DISC.length);
+const FIELDS_TOP = HH + PAD + DISC_H + Math.round(PAD * 0.4);
+const VERIFY_H   = Math.round(VFS2 * 2.9);
+const MAX_FB     = CH - FH - PAD - VERIFY_H;
+const RH         = Math.round((MAX_FB - FIELDS_TOP) / 5);
+const VERIFY_TOP = FIELDS_TOP + RH * 5 + Math.round(PAD * 0.3);
+
+const PHH    = Math.round((CH - HH - FH) * 0.525);
+const PH_TOP = HH + PAD;
+const RC_LEFT = CW - RCW - PAD;
+const V_CENTER = (CW - RCW - PAD) / 2;
+
+const QR_TOP = PH_TOP + PHH + Math.round(PAD * 0.45);
+const QR_AVH = CH - FH - QR_TOP - Math.round(PAD * 0.4);
+const QR_SZ  = Math.min(Math.round(RCW * 0.91), QR_AVH);
+const QR_LEFT = RC_LEFT + (RCW - QR_SZ) / 2;
+
+// ── State ──────────────────────────────────────────────────────────────
+let photoDataURL = null;
+let watermarkDataURL = null;
+let qrDataURL = null;
+let qrTimer = null;
+
+// ── Build disclaimer lines ─────────────────────────────────────────────
+(function buildDisc() {
+  const wrap = document.getElementById("discWrap");
+  wrap.style.cssText = `position:absolute;top:${HH + PAD}px;left:${PAD}px`;
+  DISC.forEach((line, i) => {
+    const d = document.createElement("div");
+    d.className = "c-disc-line";
+    d.style.fontSize = DFS + "px";
+    d.textContent = line;
+    wrap.appendChild(d);
+  });
+})();
+
+// ── Build photo box ────────────────────────────────────────────────────
+(function initPhotoBox() {
+  const box = document.getElementById("photoBox");
+  box.style.cssText = `top:${PH_TOP}px;left:${RC_LEFT}px;width:${RCW}px;height:${PHH}px;`;
+  const ph = document.getElementById("photoPlaceholder");
+  ph.style.fontSize = Math.round(PHH * 0.12) + "px";
+})();
+
+// ── Build field rows ───────────────────────────────────────────────────
+const FIELD_IDS = [
+  { labelId: "lbl_name",   valId: "val_name",   label: "Name:" },
+  { labelId: "lbl_animal", valId: "val_animal", label: "Animal Name:" },
+  { labelId: "lbl_breed",  valId: "val_breed",  label: "Breed:" },
+  { labelId: "lbl_disability", valId: "val_disability", label: "Disability:" },
+  { labelId: "lbl_id",     valId: "val_id",     label: "ID Number:" },
+];
+
+(function buildFields() {
+  const container = document.getElementById("fieldRows");
+  FIELD_IDS.forEach((f, i) => {
+    const row = document.createElement("div");
+    row.style.cssText = `
+      position:absolute;
+      top:${FIELDS_TOP + RH * i}px;
+      left:${PAD}px;
+      width:${CW - RCW - PAD * 3}px;
+      height:${RH}px;
+      display:flex;align-items:center;
+    `;
+    const lbl = document.createElement("span");
+    lbl.id = f.labelId;
+    lbl.style.cssText = `font-weight:bold;font-size:${LFS}px;color:#000;width:${LCW}px;flex-shrink:0;`;
+    lbl.textContent = f.label;
+
+    const val = document.createElement("span");
+    val.id = f.valId;
+    val.style.cssText = `font-weight:bold;font-size:${VFS}px;color:${GOLD};overflow:hidden;white-space:nowrap;`;
+
+    row.appendChild(lbl);
+    row.appendChild(val);
+    container.appendChild(row);
+  });
+})();
+
+// ── Init verify div ────────────────────────────────────────────────────
+(function initVerify() {
+  const v = document.getElementById("verifyDiv");
+  v.style.cssText = `top:${VERIFY_TOP}px;left:0;width:${CW - RCW - PAD}px;font-size:${VFS2}px;font-weight:bold;line-height:1.35;`;
+})();
+
+// ── Init QR ────────────────────────────────────────────────────────────
+(function initQR() {
+  const q = document.getElementById("qrImg");
+  q.style.cssText = `top:${QR_TOP}px;left:${QR_LEFT}px;width:${QR_SZ}px;height:${QR_SZ}px;`;
+})();
+
+// ── Render (live update) ───────────────────────────────────────────────
+function g(id) { return document.getElementById(id).value; }
+
+function render() {
+  document.getElementById("val_name").textContent   = g("f_name");
+  document.getElementById("val_animal").textContent = g("f_animal");
+  document.getElementById("val_breed").textContent  = g("f_breed");
+  document.getElementById("val_disability").textContent = document.getElementById("f_disability").options[document.getElementById("f_disability").selectedIndex].value;
+  document.getElementById("val_id").textContent     = g("f_id");
+
+  const v = document.getElementById("verifyDiv");
+  v.innerHTML = g("f_vline") + "<br>" + g("f_vlink");
+}
+
+function updateQR() {
+  render();
+  clearTimeout(qrTimer);
+  qrTimer = setTimeout(() => {
+    const data = g("f_qr") || " ";
+    QRCode.toDataURL(data, {
+      width: 400,
+      margin: 2,
+      errorCorrectionLevel: "H",
+      color: { dark: "#000000", light: "#ffffff" }
+    }, function(err, url) {
+      if (!err) {
+        qrDataURL = url;
+        document.getElementById("qrImg").src = url;
+      }
+    });
+  }, 400);
+}
+
+// ── Photo ──────────────────────────────────────────────────────────────
+function loadPhoto(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    photoDataURL = ev.target.result;
+    setSavedCopy("photo", photoDataURL);
+    // Preview in card
+    const box = document.getElementById("photoBox");
+    let img = box.querySelector("img");
+    if (!img) {
+      document.getElementById("photoPlaceholder").style.display = "none";
+      img = document.createElement("img");
+      img.style.cssText = "width:100%;height:100%;object-fit:contain;object-position:center center;display:block;";
+      box.appendChild(img);
+    }
+    img.src = photoDataURL;
+    // Thumb
+    document.getElementById("thumbImg").src = photoDataURL;
+    document.getElementById("thumbRow").style.display = "flex";
+    document.getElementById("uploadLabelText").textContent = "📷 Change Photo";
+    cutPhoto(true);
+  };
+  reader.readAsDataURL(file);
+}
+
+function removePhoto() {
+  photoDataURL = null;
+  cutStop();
+  photoState = "";
+  cutUI("");
+  setSavedCopy("photo", null);
+  const box = document.getElementById("photoBox");
+  const img = box.querySelector("img");
+  if (img) img.remove();
+  document.getElementById("photoPlaceholder").style.display = "";
+  document.getElementById("thumbRow").style.display = "none";
+  document.getElementById("uploadLabelText").textContent = "📷 Upload Dog Photo";
+  document.getElementById("photoInput").value = "";
+}
+
+// ── Quitar el fondo de la foto: mismo motor de Canópolis (BiRefNet en GitHub) ──
+const ENGINE = "https://api.github.com/repos/canopolis/motor-fondo/";
+const ENGINE_KEY = "usdr_card_editor_engine_key";
+let engineKey = "";
+// En el .exe la llave la guarda Windows cifrada; en el navegador, el propio navegador
+const HOST = window.chrome && window.chrome.webview && window.__editorExe ? window.chrome.webview : null;
+if (HOST) engineKey = window.__editorExe.key || "";
+else try { engineKey = localStorage.getItem(ENGINE_KEY) || ""; } catch (e) {}
+let photoState = "";       // "" sin foto o foto anterior, "pending" en proceso, "no" con fondo, "done" sin fondo
+let cutTurn = 0, cutBusy = false;
+
+async function engine(path, method, body) {
+  let q;
+  try {
+    q = await fetch(ENGINE + path, {
+      method: method || "GET", cache: "no-store",
+      headers: { Authorization: "Bearer " + engineKey, Accept: "application/vnd.github+json" },
+      body: body && JSON.stringify(body)
+    });
+  } catch (e) { const x = new Error("No internet connection."); x.net = true; throw x; }
+  if (q.ok) return q.status === 204 ? null : q.json();
+  const x = new Error(q.status === 401 ? "The key is wrong or has expired."
+    : q.status === 403 || q.status === 404 ? "The key does not have permission."
+    : "GitHub answered " + q.status + ".");
+  x.st = q.status;
+  throw x;
+}
+
+function toggleKeyBox(show) {
+  const k = document.getElementById("keyBox");
+  k.style.display = (show === undefined ? k.style.display !== "block" : show) ? "block" : "none";
+}
+
+async function saveEngineKey() {
+  const input = document.getElementById("engineKey"), btn = document.getElementById("keySave");
+  const typed = input.value.trim(), before = engineKey;
+  if (!typed || cutBusy) return;
+  engineKey = typed;
+  btn.disabled = true;
+  try {
+    await engine("actions/workflows/recorte.yml");
+    await engine("git/blobs", "POST", { content: "ok", encoding: "utf-8" });
+    if (HOST) HOST.postMessage({ key: typed });
+    else try { localStorage.setItem(ENGINE_KEY, typed); } catch (e) {}
+    input.value = "";
+    toggleKeyBox(false);
+    showToast("✓ Background removal connected", true);
+    if (photoDataURL && photoState === "no") cutPhoto();
+  } catch (e) {
+    engineKey = before;
+    showToast(e.message, false);
+  }
+  btn.disabled = false;
+}
+
+function cutUI(text, isError, offerButton) {
+  const st = document.getElementById("cutStatus");
+  st.textContent = text;
+  st.className = "cut-status" + (isError ? " err" : "");
+  st.style.display = text ? "block" : "none";
+  document.getElementById("cutBtn").style.display = offerButton ? "block" : "none";
+}
+
+function cutStop() {
+  cutTurn++;
+  cutBusy = false;
+  document.getElementById("cutOverlay").style.display = "none";
+  const b = document.getElementById("dlBtn");
+  b.disabled = false;
+}
+
+function loadImg(src) {
+  return new Promise((ok, no) => {
+    const i = new Image();
+    i.onload = () => ok(i);
+    i.onerror = () => no(new Error("This photo cannot be opened. Use a JPG or PNG."));
+    i.src = src;
+  });
+}
+
+function onCanvas(img, maxPx) {
+  const k = Math.min(1, maxPx / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(img.naturalWidth * k));
+  c.height = Math.max(1, Math.round(img.naturalHeight * k));
+  c.getContext("2d", { willReadFrequently: true }).drawImage(img, 0, 0, c.width, c.height);
+  return c;
+}
+
+// true si la foto ya viene sin fondo (PNG transparente)
+function alreadyCut(canvas) {
+  const d = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+  let n = 0;
+  for (let i = 3; i < d.length; i += 4) if (d[i] < 20) n++;
+  return n > d.length / 4 * 0.05;
+}
+
+// Une color y silueta, y recorta al animal con un margen pequeño (igual que en Canópolis)
+function joinCut(color, mask) {
+  const c = onCanvas(color, 1e9), w = c.width, h = c.height, x = c.getContext("2d");
+  const m = document.createElement("canvas"); m.width = w; m.height = h;
+  const mx = m.getContext("2d", { willReadFrequently: true }); mx.drawImage(mask, 0, 0, w, h);
+  const d = x.getImageData(0, 0, w, h), a = mx.getImageData(0, 0, w, h).data;
+  let x0 = w, y0 = h, x1 = -1, y1 = -1, n = 0;
+  for (let i = 0, p = 0; i < a.length; i += 4, p++) {
+    d.data[i + 3] = a[i];
+    if (a[i] > 128) {
+      const px = p % w, py = (p - px) / w; n++;
+      if (px < x0) x0 = px; if (px > x1) x1 = px;
+      if (py < y0) y0 = py; if (py > y1) y1 = py;
+    }
+  }
+  if (n < 50) throw new Error("No animal was found in this photo.");
+  x.putImageData(d, 0, 0);
+  const g = Math.round(0.02 * Math.max(w, h));
+  x0 = Math.max(0, x0 - g); y0 = Math.max(0, y0 - g); x1 = Math.min(w, x1 + g + 1); y1 = Math.min(h, y1 + g + 1);
+  const k = Math.min(1, 900 / Math.max(x1 - x0, y1 - y0)), o = document.createElement("canvas");
+  o.width = Math.max(1, Math.round((x1 - x0) * k)); o.height = Math.max(1, Math.round((y1 - y0) * k));
+  const ox = o.getContext("2d"); ox.imageSmoothingQuality = "high";
+  ox.drawImage(c, x0, y0, x1 - x0, y1 - y0, 0, 0, o.width, o.height);
+  return o.toDataURL("image/png");
+}
+
+const toB64 = u => { let s = ""; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); };
+const fromB64 = s => Uint8Array.from(atob(s.replace(/\s/g, "")), c => c.charCodeAt(0));
+
+// Clave de cifrado de esta foto: solo la conocen este editor y la máquina temporal de GitHub
+async function photoKey(priv, otherPub, job, use) {
+  const e = new TextEncoder(), S = crypto.subtle;
+  const pub = await S.importKey("raw", otherPub, { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const base = await S.importKey("raw", await S.deriveBits({ name: "ECDH", public: pub }, priv, 256), "HKDF", false, ["deriveKey"]);
+  return S.deriveKey({ name: "HKDF", hash: "SHA-256", salt: e.encode(job), info: e.encode(use) }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+
+async function cutPhoto(isNew) {
+  if (!photoDataURL || (cutBusy && !isNew)) return;
+  cutStop();
+  const turn = cutTurn, alive = () => turn === cutTurn, t0 = Date.now();
+  const job = Date.now().toString(36) + Math.random().toString(36).slice(2, 8).padEnd(6, "0");
+  const overlay = document.getElementById("cutOverlay");
+  let tagged = false, sent = false;
+  photoState = "pending"; cutBusy = true;
+  document.getElementById("dlBtn").disabled = true;
+  overlay.style.display = "flex";
+  const say = () => {
+    if (!alive()) return;
+    const g = Math.round((Date.now() - t0) / 1000), t = Math.floor(g / 60) + ":" + String(g % 60).padStart(2, "0");
+    overlay.textContent = "Removing background…\n" + t;
+    cutUI("Removing background… " + t + ". Keep this page open.");
+  };
+  say();
+  const clock = setInterval(say, 1000);
+  try {
+    const base = onCanvas(await loadImg(photoDataURL), 2000);
+    if (!alive()) return;
+    if (alreadyCut(base)) {
+      photoState = "done"; scheduleSave();
+      cutUI("✓ This photo already has no background.");
+      return;
+    }
+    if (!engineKey) {
+      const x = new Error("This photo still has its background. Connect the key to remove it."); x.st = 401; throw x;
+    }
+    const flat = document.createElement("canvas"); flat.width = base.width; flat.height = base.height;
+    const fx = flat.getContext("2d"); fx.fillStyle = "#fff"; fx.fillRect(0, 0, flat.width, flat.height); fx.drawImage(base, 0, 0);
+    const jpg = fromB64(flat.toDataURL("image/jpeg", 0.95).split(",")[1]);
+    const mine = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, false, ["deriveBits"]);
+    const minePub = toB64(new Uint8Array(await crypto.subtle.exportKey("raw", mine.publicKey)));
+    await engine("actions/workflows/recorte.yml/dispatches", "POST", { ref: "main", inputs: { job: job, pub: minePub } });
+    sent = true;
+    let n = 0;
+    const waitTag = async name => {
+      for (;;) {
+        await new Promise(k => setTimeout(k, 3000));
+        if (!alive()) return null;
+        if (Date.now() - t0 > 1200000) throw new Error("It took too long. Try again.");
+        try {
+          const ref = await engine("git/ref/tags/" + name + job);
+          return fromB64((await engine("git/blobs/" + ref.object.sha)).content);
+        } catch (e) { if (!e.net && e.st !== 404 && !(e.st >= 500)) throw e; }
+        if (++n % 10 === 0) {
+          let list = null;
+          try { list = await engine("actions/runs?event=workflow_dispatch&per_page=50"); } catch (e) {}
+          const run = list && list.workflow_runs.find(v => v.display_title === "recorte " + job);
+          if (run && run.status === "completed" && run.conclusion !== "success") throw new Error("Background removal failed on GitHub. Try again.");
+        }
+      }
+    };
+    const theirs = await waitTag("k-");
+    if (!theirs) return;
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, await photoKey(mine.privateKey, theirs, job, "foto"), jpg));
+    const box = new Uint8Array(12 + ct.length); box.set(iv); box.set(ct, 12);
+    const blob = await engine("git/blobs", "POST", { content: toB64(box), encoding: "base64" });
+    await engine("git/refs", "POST", { ref: "refs/tags/f-" + job, sha: blob.sha });
+    const res = await waitTag("r-");
+    if (!res) return;
+    tagged = true;
+    const j = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: res.slice(0, 12) }, await photoKey(mine.privateKey, theirs, job, "recorte"), res.slice(12))));
+    const color = await loadImg("data:image/jpeg;base64," + j.color), mask = await loadImg("data:image/png;base64," + j.masc);
+    if (!alive()) return;
+    photoDataURL = joinCut(color, mask);   // la misma imagen se usa en la muestra y en el PNG final
+    photoState = "done";
+    document.getElementById("photoBox").querySelector("img").src = photoDataURL;
+    document.getElementById("thumbImg").src = photoDataURL;
+    setSavedCopy("photo", photoDataURL);
+    cutUI("✓ Background removed.");
+  } catch (e) {
+    if (alive()) {
+      photoState = "no"; scheduleSave();
+      cutUI(e.message, true, true);
+      if (e.st === 401 || (!sent && (e.st === 403 || e.st === 404))) toggleKeyBox(true);
+    }
+  } finally {
+    clearInterval(clock);
+    if (tagged) engine("git/refs/tags/r-" + job, "DELETE").catch(() => {});
+    if (alive()) cutStop();
+  }
+}
+
+// ── Logo Watermark ─────────────────────────────────────────────────────
+function loadLogo(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    watermarkDataURL = ev.target.result;
+    setSavedCopy("logo", watermarkDataURL);
+    const wm = document.getElementById("watermarkLogo");
+    wm.src = watermarkDataURL;
+    wm.style.display = "";
+    document.getElementById("logoThumbImg").src = watermarkDataURL;
+    document.getElementById("logoThumbRow").style.display = "flex";
+    document.getElementById("logoUploadLabelText").textContent = "🔰 Change Watermark Logo";
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeLogo() {
+  watermarkDataURL = null;
+  setSavedCopy("logo", null);
+  const wm = document.getElementById("watermarkLogo");
+  wm.src = "";
+  wm.style.display = "none";
+  document.getElementById("logoThumbRow").style.display = "none";
+  document.getElementById("logoUploadLabelText").textContent = "🔰 Upload Watermark Logo";
+  document.getElementById("logoInput").value = "";
+}
+
+// ── Scale preview to available width ──────────────────────────────────
+function scalePreview() {
+  const outer = document.getElementById("previewOuter");
+  const inner = document.getElementById("previewInner");
+  const maxW  = Math.min(outer.parentElement.offsetWidth - 10, 720);
+  const scale = maxW / CW;
+  const pH    = Math.round(CH * scale);
+  outer.style.width  = maxW + "px";
+  outer.style.height = pH + "px";
+  inner.style.width  = CW + "px";
+  inner.style.height = CH + "px";
+  inner.style.transform = `scale(${scale})`;
+  document.getElementById("previewSub").textContent =
+    `Scaled preview · actual output ${CW}×${CH}px at 300dpi`;
+}
+
+// ── Download PNG ───────────────────────────────────────────────────────
+async function downloadPNG() {
+  if (cutBusy) return;
+  const btn = document.getElementById("dlBtn");
+  btn.disabled = true;
+  btn.textContent = "⏳ Generating…";
+
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = CW; canvas.height = CH;
+    const ctx = canvas.getContext("2d");
+
+    // White bg
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, CW, CH);
+
+    // Watermark logo (drawn first, behind everything, at opacity 0.25)
+    if (watermarkDataURL) {
+      await new Promise((res) => {
+        const wmImg = new Image();
+        wmImg.onload = () => {
+          const wmW = 950, wmH = 490;
+          const wmX = (CW - wmW) / 2;
+          const wmY = (CH - wmH) / 2;
+          ctx.save();
+          ctx.globalAlpha = parseFloat(document.getElementById("wmOpacity").value);
+          const ar = wmImg.width / wmImg.height;
+          const boxAr = wmW / wmH;
+          let dw, dh;
+          if (ar > boxAr) { dw = wmW; dh = wmW / ar; }
+          else             { dh = wmH; dw = wmH * ar; }
+          const dx = wmX + (wmW - dw) / 2;
+          const dy = wmY + (wmH - dh) / 2;
+          ctx.drawImage(wmImg, dx, dy, dw, dh);
+          ctx.restore();
+          res();
+        };
+        wmImg.onerror = () => res();
+        wmImg.src = watermarkDataURL;
+      });
+    }
+
+    // Header
+    ctx.fillStyle = BLUE;
+    ctx.fillRect(0, 0, CW, HH);
+    ctx.fillStyle = "#fff";
+    ctx.font = `bold italic ${Math.round(HH * 0.61)}px Arial`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("SERVICE DOG", CW / 2, HH / 2);
+
+    // Footer
+    ctx.fillStyle = BLUE;
+    ctx.fillRect(0, CH - FH, CW, FH);
+    ctx.fillStyle = "#fff";
+    ctx.font = `bold italic ${Math.round(FH * 0.60)}px Arial`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("Full Access Required by Law", CW / 2, CH - FH / 2);
+
+    // Disclaimer
+    ctx.fillStyle = "#000";
+    ctx.font = `bold ${DFS}px Arial`;
+    ctx.textAlign = "left"; ctx.textBaseline = "top";
+    DISC.forEach((line, i) => {
+      ctx.fillText(line, PAD, HH + PAD + Math.round(i * DFS * 1.29));
+    });
+
+    // Fields
+    const vals = [
+      ["Name:", g("f_name")],
+      ["Animal Name:", g("f_animal")],
+      ["Breed:", g("f_breed")],
+      ["Disability:", document.getElementById("f_disability").options[document.getElementById("f_disability").selectedIndex].value],
+      ["ID Number:", g("f_id")],
+    ];
+    vals.forEach(([lbl, val], i) => {
+      const cy = FIELDS_TOP + RH * i + RH / 2;
+      ctx.fillStyle = "#000";
+      ctx.font = `bold ${LFS}px Arial`;
+      ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      ctx.fillText(lbl, PAD, cy);
+      ctx.fillStyle = '#000000';
+      ctx.font = `bold ${VFS}px Arial`;
+      ctx.fillText(val, PAD + LCW, cy);
+    });
+
+    // Verify
+    ctx.fillStyle = "#000";
+    ctx.font = `bold ${VFS2}px Arial`;
+    ctx.textAlign = "center"; ctx.textBaseline = "top";
+    ctx.fillText(g("f_vline"), V_CENTER, VERIFY_TOP);
+    ctx.fillText(g("f_vlink"), V_CENTER, VERIFY_TOP + VFS2 * 1.35);
+
+    // Photo - contain fit, no cropping, transparent bg respected
+    if (photoDataURL) {
+      await new Promise((res, rej) => {
+        const img = new Image();
+        img.onload = () => {
+          const ar = img.width / img.height;
+          const bAr = RCW / PHH;
+          let dw, dh, dx, dy;
+          if (ar > bAr) {
+            dw = RCW;
+            dh = RCW / ar;
+            dx = RC_LEFT;
+            dy = PH_TOP + (PHH - dh) / 2;
+          } else {
+            dh = PHH;
+            dw = PHH * ar;
+            dx = RC_LEFT + (RCW - dw) / 2;
+            dy = PH_TOP;
+          }
+          ctx.drawImage(img, dx, dy, dw, dh);
+          res();
+        };
+        img.onerror = rej;
+        img.src = photoDataURL;
+      });
+    }
+
+    // QR — generated client-side (no CORS issues)
+    await new Promise((res) => {
+      const data = g("f_qr") || " ";
+      QRCode.toDataURL(data, {
+        width: 400,
+        margin: 2,
+        errorCorrectionLevel: "H",
+        color: { dark: "#000000", light: "#ffffff" }
+      }, function(err, url) {
+        if (!err) {
+          const qrImg = new Image();
+          qrImg.onload = () => { ctx.drawImage(qrImg, QR_LEFT, QR_TOP, QR_SZ, QR_SZ); res(); };
+          qrImg.onerror = () => res();
+          qrImg.src = url;
+        } else {
+          ctx.fillStyle = "#eee"; ctx.fillRect(QR_LEFT, QR_TOP, QR_SZ, QR_SZ);
+          res();
+        }
+      });
+    });
+
+    // Save with dynamic filename
+    const animalName = g("f_animal") || "ServiceDog";
+    const ownerName = g("f_name") || "Owner";
+    const fileName = `(${animalName}) ${ownerName}.png`;
+    
+    const a = document.createElement("a");
+    a.download = fileName;
+    a.href = canvas.toDataURL("image/png");
+    a.click();
+    showToast("✓ PNG downloaded — print-ready at 300 dpi", true);
+
+  } catch (err) {
+    showToast("Error: " + err.message, false);
+  }
+
+  btn.disabled = cutBusy;
+  btn.textContent = "⬇ Download Print-Ready PNG";
+}
+
+// ── Toast ──────────────────────────────────────────────────────────────
+function showToast(msg, ok) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className = "toast " + (ok ? "ok" : "err");
+  t.style.display = "block";
+  setTimeout(() => { t.style.display = "none"; }, 3500);
+}
+
+// ── Watermark opacity live update ─────────────────────────────────────
+function updateWatermarkOpacity() {
+  const val = parseFloat(document.getElementById("wmOpacity").value);
+  document.getElementById("watermarkLogo").style.opacity = val;
+}
+
+// ── Autoguardado: guarda el último trabajo al cerrar y lo restaura al abrir ──
+const SAVE_KEY = "usdr_card_editor_last_work";
+const SAVE_FIELDS = ["f_name","f_animal","f_breed","f_disability","f_id","f_qr","f_vline","f_vlink","wmOpacity"];
+
+// Copias reducidas de las imágenes para que quepan en el guardado
+const SAVE_MAX_PX = 1000;
+let savedPhoto = null, savedLogo = null;
+let saveTimer = null, saveWarned = "";
+
+function shrinkForSave(dataURL, maxPx, cb) {
+  const img = new Image();
+  img.onload = () => {
+    try {
+      const k = Math.min(1, maxPx / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(img.width * k));
+      c.height = Math.max(1, Math.round(img.height * k));
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      const isJpeg = /^data:image\/jpe?g/i.test(dataURL);
+      const out = isJpeg ? c.toDataURL("image/jpeg", 0.9) : c.toDataURL("image/png");
+      cb(out.length < dataURL.length ? out : dataURL);
+    } catch (e) { cb(dataURL); }
+  };
+  img.onerror = () => cb(dataURL);
+  img.src = dataURL;
+}
+
+function setSavedCopy(kind, dataURL) {
+  if (kind === "photo") savedPhoto = dataURL; else savedLogo = dataURL;
+  if (!dataURL) { scheduleSave(); return; }
+  shrinkForSave(dataURL, SAVE_MAX_PX, small => {
+    const current = kind === "photo" ? photoDataURL : watermarkDataURL;
+    if (current !== dataURL) return;            // la imagen cambió mientras tanto
+    if (kind === "photo") savedPhoto = small; else savedLogo = small;
+    scheduleSave();
+  });
+}
+
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveLastWork, 2000);
+}
+
+function saveLastWork() {
+  clearTimeout(saveTimer);
+  try {
+    const fields = {};
+    SAVE_FIELDS.forEach(id => { const el = document.getElementById(id); if (el) fields[id] = el.value; });
+    // Intenta guardar todo; si no cabe, va soltando imágenes de una en una
+    const tries = [
+      { photo: savedPhoto, logo: savedLogo, lost: "" },
+      { photo: null,       logo: savedLogo, lost: "dog photo" },
+      { photo: savedPhoto, logo: null,      lost: "watermark logo" },
+      { photo: null,       logo: null,      lost: [savedPhoto ? "dog photo" : "", savedLogo ? "watermark logo" : ""].filter(Boolean).join(" and ") },
+    ];
+    for (const t of tries) {
+      if (t.lost === "dog photo" && !savedPhoto) continue;
+      if (t.lost === "watermark logo" && !savedLogo) continue;
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify({ fields, photo: t.photo, logo: t.logo, photoState }));
+        if (t.lost && saveWarned !== t.lost) {
+          showToast("Autosave: the " + t.lost + " is too large and was NOT saved. Text fields were saved.", false);
+        }
+        saveWarned = t.lost;
+        return;
+      } catch (e) {}
+    }
+    if (saveWarned !== "all") showToast("Autosave failed: the browser did not allow saving.", false);
+    saveWarned = "all";
+  } catch (e) {}
+}
+
+function restoreLastWork() {
+  let data = null;
+  try { data = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) {}
+  if (!data) return;
+  if (data.fields) SAVE_FIELDS.forEach(id => {
+    const el = document.getElementById(id);
+    if (el && data.fields[id] !== undefined) el.value = data.fields[id];
+  });
+  updateWatermarkOpacity();
+  if (data.photo) {
+    photoDataURL = data.photo;
+    savedPhoto = data.photo;
+    const box = document.getElementById("photoBox");
+    let img = box.querySelector("img");
+    if (!img) {
+      document.getElementById("photoPlaceholder").style.display = "none";
+      img = document.createElement("img");
+      img.style.cssText = "width:100%;height:100%;object-fit:contain;object-position:center center;display:block;";
+      box.appendChild(img);
+    }
+    img.src = photoDataURL;
+    document.getElementById("thumbImg").src = photoDataURL;
+    document.getElementById("thumbRow").style.display = "flex";
+    document.getElementById("uploadLabelText").textContent = "📷 Change Photo";
+    photoState = data.photoState || "no";
+    if (photoState === "pending") cutPhoto();
+    else if (photoState === "no") cutUI("", false, true);
+  }
+  if (data.logo) {
+    watermarkDataURL = data.logo;
+    savedLogo = data.logo;
+    const wm = document.getElementById("watermarkLogo");
+    wm.src = watermarkDataURL;
+    wm.style.display = "";
+    document.getElementById("logoThumbImg").src = watermarkDataURL;
+    document.getElementById("logoThumbRow").style.display = "flex";
+    document.getElementById("logoUploadLabelText").textContent = "🔰 Change Watermark Logo";
+  }
+}
+
+window.addEventListener("load", restoreLastWork);
+SAVE_FIELDS.forEach(id => {
+  const el = document.getElementById(id);
+  if (el) { el.addEventListener("input", scheduleSave); el.addEventListener("change", scheduleSave); }
+});
+window.addEventListener("beforeunload", saveLastWork);
+window.addEventListener("pagehide", saveLastWork);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveLastWork(); });
+
+// ── Init ───────────────────────────────────────────────────────────────
+window.addEventListener("load", () => {
+  scalePreview();
+  render();
+  updateQR();
+});
+window.addEventListener("resize", scalePreview);
+</script>
+</body>
+</html>

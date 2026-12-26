@@ -1,0 +1,105 @@
+// Editor de tarjetas para Windows: muestra el mismo HTML del editor en una ventana propia.
+using System.Diagnostics;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.WinForms;
+
+static class Program
+{
+    [STAThread]
+    static void Main()
+    {
+        using var uno = new Mutex(true, "Canopolis.EditorTarjetas", out bool primero);
+        if (!primero) return;
+        ApplicationConfiguration.Initialize();
+        Application.Run(new Ventana());
+    }
+}
+
+class Ventana : Form
+{
+    const string Sitio = "https://editor-tarjetas.example/";
+    readonly WebView2 web = new() { Dock = DockStyle.Fill };
+    readonly string carpeta = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Editor-Tarjetas");
+    string ArchivoLlave => Path.Combine(carpeta, "llave.dat");
+    bool guardado;
+
+    public Ventana()
+    {
+        Text = "Service Dog Card Editor";
+        Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        ClientSize = new Size(1180, 900);
+        StartPosition = FormStartPosition.CenterScreen;
+        BackColor = Color.White;
+        Controls.Add(web);
+        Load += async (_, _) => await Abrir();
+        FormClosing += Cerrar;
+    }
+
+    async Task Abrir()
+    {
+        try
+        {
+            Directory.CreateDirectory(carpeta);
+            var env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(carpeta, "datos"));
+            await web.EnsureCoreWebView2Async(env);
+        }
+        catch (WebView2RuntimeNotFoundException)
+        {
+            MessageBox.Show(this, "Falta Microsoft Edge WebView2 en esta PC. Se abrirá la página de Microsoft para instalarlo; luego abre otra vez este programa.", Text);
+            Process.Start(new ProcessStartInfo("https://developer.microsoft.com/microsoft-edge/webview2/") { UseShellExecute = true });
+            Close(); return;
+        }
+        var c = web.CoreWebView2;
+        c.Settings.AreDevToolsEnabled = false;
+        c.Settings.IsStatusBarEnabled = false;
+        c.Profile.PreferredColorScheme = CoreWebView2PreferredColorScheme.Light;
+
+        c.AddWebResourceRequestedFilter(Sitio + "*", CoreWebView2WebResourceContext.All);
+        c.WebResourceRequested += (_, e) =>
+        {
+            e.Response = e.Request.Uri == Sitio
+                ? c.Environment.CreateWebResourceResponse(typeof(Ventana).Assembly.GetManifestResourceStream("editor.html"), 200, "OK", "Content-Type: text/html; charset=utf-8")
+                : c.Environment.CreateWebResourceResponse(null, 404, "Not Found", "");
+        };
+        c.NavigationStarting += (_, e) => { if (e.Uri != Sitio && !e.Uri.StartsWith("data:image/png")) e.Cancel = true; };
+        c.NewWindowRequested += (_, e) =>
+        {
+            e.Handled = true;
+            if (e.Uri.StartsWith("https://")) Process.Start(new ProcessStartInfo(e.Uri) { UseShellExecute = true });
+        };
+        c.WebMessageReceived += (_, e) =>
+        {
+            if (e.Source != Sitio) return;
+            using var j = JsonDocument.Parse(e.WebMessageAsJson);
+            if (j.RootElement.TryGetProperty("key", out var k)) GuardarLlave(k.GetString() ?? "");
+        };
+        await c.AddScriptToExecuteOnDocumentCreatedAsync(
+            $"if (location.href === {JsonSerializer.Serialize(Sitio)}) window.__editorExe = {{ key: {JsonSerializer.Serialize(LeerLlave())} }};");
+        c.Navigate(Sitio);
+    }
+
+    // La llave queda cifrada por Windows para este usuario: copiada a otra PC no sirve.
+    void GuardarLlave(string k)
+    {
+        try { File.WriteAllBytes(ArchivoLlave, ProtectedData.Protect(Encoding.UTF8.GetBytes(k), null, DataProtectionScope.CurrentUser)); }
+        catch (Exception e) { MessageBox.Show(this, "No se pudo guardar la llave: " + e.Message, Text); }
+    }
+
+    string LeerLlave()
+    {
+        try { return Encoding.UTF8.GetString(ProtectedData.Unprotect(File.ReadAllBytes(ArchivoLlave), null, DataProtectionScope.CurrentUser)); }
+        catch { return ""; }
+    }
+
+    // Guarda el último trabajo antes de cerrar
+    async void Cerrar(object? s, FormClosingEventArgs e)
+    {
+        if (guardado || web.CoreWebView2 == null) return;
+        e.Cancel = true; guardado = true;
+        try { await Task.WhenAny(web.CoreWebView2.ExecuteScriptAsync("saveLastWork()"), Task.Delay(3000)); } catch { }
+        Close();
+    }
+}

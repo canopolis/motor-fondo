@@ -1,0 +1,17 @@
+name: prueba
+on: { workflow_dispatch: { inputs: { run: { required: true } } } }
+permissions: { contents: write, actions: write }
+jobs:
+  todo:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults: { run: { shell: bash } }
+    env: { GH_TOKEN: "${{ github.token }}", PYTHONUTF8: 1 }
+    steps:
+      - uses: actions/checkout@v4
+      - run: gh run download ${{ inputs.run }} -n exe -D sale -R ${{ github.repository }}
+      - run: pip install -q playwright pillow && playwright install chromium && curl -sfL -o dog.jpg https://raw.githubusercontent.com/pytorch/vision/main/gallery/assets/dog1.jpg
+      - run: python prueba.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: capturas, path: cap, retention-days: 1 }

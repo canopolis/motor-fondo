@@ -44,11 +44,7 @@ class Ventana : Form
         try
         {
             Directory.CreateDirectory(carpeta);
-            CoreWebView2EnvironmentOptions? op = null;
-#if PRUEBA
-            op = new() { AdditionalBrowserArguments = "--remote-debugging-port=9222" };
-#endif
-            var env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(carpeta, "datos"), op);
+            var env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(carpeta, "datos"));
             await web.EnsureCoreWebView2Async(env);
         }
         catch (WebView2RuntimeNotFoundException)

@@ -4,9 +4,11 @@
     <TargetFramework>net8.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>Editor-Tarjetas</AssemblyName>
+    <AssemblyName>Tarjeta-de-Servicio</AssemblyName>
+    <AssemblyTitle>Tarjeta de Servicio</AssemblyTitle>
+    <Product>Tarjeta de Servicio</Product>
     <ApplicationIcon>icono.ico</ApplicationIcon>
-    <Version>1.0.4</Version>
+    <Version>1.0.5</Version>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>
     <PublishSingleFile>true</PublishSingleFile>

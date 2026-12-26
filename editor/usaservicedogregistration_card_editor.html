@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Service Dog ID Card Editor</title>
+<title>Tarjeta de Servicio</title>
 <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -189,7 +189,7 @@
 <body>
 
 <div class="topbar">
-  <div class="topbar-badge">🐾 SERVICE DOG CARD EDITOR</div>
+  <div class="topbar-badge">🐾 TARJETA DE SERVICIO</div>
   <div class="topbar-sub">CR80 · 1013 × 638 px · 300 dpi</div>
 </div>
 
@@ -295,7 +295,7 @@
       </div>
     </div>
 
-    <button class="dl-btn" id="dlBtn" onclick="downloadPNG()">⬇ Download Print-Ready PNG</button>
+    <button class="dl-btn" id="dlBtn" onclick="downloadPNG()">⬇ Save PNG</button>
     <div class="toast" id="toast"></div>
     <div class="api-note">QR: client-side · ECC-H · no internet needed</div>
   </div>
@@ -1018,7 +1018,7 @@ async function downloadPNG() {
   }
 
   btn.disabled = cutBusy;
-  btn.textContent = "⬇ Download Print-Ready PNG";
+  btn.textContent = "⬇ Save PNG";
 }
 
 // ── Toast ──────────────────────────────────────────────────────────────

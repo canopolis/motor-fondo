@@ -18,10 +18,10 @@ jobs:
         run: |
           V=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' exe/EditorTarjetas.csproj); echo "V=$V" >> $GITHUB_ENV
           ls -la sale; cp editor/*.html sale/
-          (cd sale && 7z a ../Editor-Tarjetas-$V.zip Editor-Tarjetas.exe && 7z a ../Editor-Tarjetas-HTML-$V.zip usaservicedogregistration_card_editor.html)
+          (cd sale && 7z a ../Tarjeta-de-Servicio-$V.zip Tarjeta-de-Servicio.exe && 7z a ../Tarjeta-de-Servicio-HTML-$V.zip usaservicedogregistration_card_editor.html)
       - uses: actions/upload-artifact@v4
-        with: { name: exe, path: sale/Editor-Tarjetas.exe, retention-days: 1 }
+        with: { name: exe, path: sale/Tarjeta-de-Servicio.exe, retention-days: 1 }
       - name: Publicar
         if: inputs.publicar
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh release create "v$V" Editor-Tarjetas-*$V.zip --title "Editor de tarjetas $V" --notes "Programa para Windows y el mismo editor en HTML."
+        run: gh release create "v$V" Tarjeta-de-Servicio-*$V.zip --title "Tarjeta de Servicio $V" --notes "Programa para Windows y el mismo editor en HTML."

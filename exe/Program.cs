@@ -1,4 +1,4 @@
-// Editor de tarjetas para Windows: muestra el mismo HTML del editor en una ventana propia.
+// Tarjeta de Servicio para Windows: muestra el mismo HTML del editor en una ventana propia.
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
@@ -22,13 +22,14 @@ class Ventana : Form
 {
     const string Sitio = "https://editor-tarjetas.example/";
     readonly WebView2 web = new() { Dock = DockStyle.Fill };
+    // La carpeta conserva el nombre anterior para no perder la llave ni el ultimo trabajo
     readonly string carpeta = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Editor-Tarjetas");
     string ArchivoLlave => Path.Combine(carpeta, "llave.dat");
     bool guardado;
 
     public Ventana()
     {
-        Text = "Service Dog Card Editor";
+        Text = "Tarjeta de Servicio";
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         var area = Screen.PrimaryScreen!.WorkingArea;
         Size = new Size(Math.Min(1200, area.Width), Math.Min(940, area.Height));

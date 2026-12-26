@@ -463,10 +463,31 @@ const FIELD_IDS = [
 // ── Render (live update) ───────────────────────────────────────────────
 function g(id) { return document.getElementById(id).value; }
 
+// Raza: si no cabe en una linea va en dos, dentro del espacio libre de su propia fila.
+// Ninguna otra fila se mueve ni cambia.
+const VAL_W = CW - RCW - PAD * 3 - LCW;
+const BREED_FS = VFS, BREED_LH = Math.round(VFS * 0.97);
+const fitCtx = document.createElement("canvas").getContext("2d");
+function breedLayout(text) {
+  text = text.trim();
+  const width = (t, fs) => { fitCtx.font = `bold ${fs}px Arial`; return fitCtx.measureText(t).width; };
+  if (width(text, VFS) <= VAL_W) return { lines: [text], size: VFS, sx: 1 };
+  const w = text.split(/\s+/);
+  let lines = [text], max = width(text, BREED_FS);
+  for (let i = 1; i < w.length; i++) {
+    const l = [w.slice(0, i).join(" "), w.slice(i).join(" ")];
+    const m = Math.max(width(l[0], BREED_FS), width(l[1], BREED_FS));
+    if (m < max) { max = m; lines = l; }
+  }
+  return { lines, size: BREED_FS, sx: Math.min(1, (VAL_W + PAD * 0.6) / max) };
+}
+
 function render() {
   document.getElementById("val_name").textContent   = g("f_name");
   document.getElementById("val_animal").textContent = g("f_animal");
-  document.getElementById("val_breed").textContent  = g("f_breed");
+  const br = breedLayout(g("f_breed")), be = document.getElementById("val_breed");
+  be.textContent = br.lines.join("\n");
+  be.style.cssText += `;white-space:pre;overflow:visible;flex-shrink:0;font-size:${br.size}px;line-height:${br.lines.length > 1 ? BREED_LH + "px" : "normal"};transform-origin:0 50%;transform:${br.sx < 1 ? `scaleX(${br.sx})` : "none"}`;
   document.getElementById("val_disability").textContent = document.getElementById("f_disability").options[document.getElementById("f_disability").selectedIndex].value;
   document.getElementById("val_id").textContent     = g("f_id");
 
@@ -801,6 +822,13 @@ function scalePreview() {
 }
 
 // ── Download PNG ───────────────────────────────────────────────────────
+// Nombre del PNG: "Zeus de Amber Larnett.png"
+function pngName(animal, owner) {
+  const nice = t => t.replace(/[\\/:*?"<>|\x00-\x1f]/g, " ").replace(/\s+/g, " ").trim().toLowerCase()
+    .replace(/((?:^|\s)[od]['’]|^|[\s\-(])(\p{L})/gu, (m, a, b) => a.toUpperCase() + b.toUpperCase());
+  return ([nice(animal), nice(owner)].filter(Boolean).join(" de ") || "Service Dog") + ".png";
+}
+
 async function downloadPNG() {
   if (cutBusy) return;
   const btn = document.getElementById("dlBtn");
@@ -881,8 +909,12 @@ async function downloadPNG() {
       ctx.textAlign = "left"; ctx.textBaseline = "middle";
       ctx.fillText(lbl, PAD, cy);
       ctx.fillStyle = '#000000';
-      ctx.font = `bold ${VFS}px Arial`;
-      ctx.fillText(val, PAD + LCW, cy);
+      const b = lbl === "Breed:" ? breedLayout(val) : { lines: [val], size: VFS, sx: 1 };
+      ctx.font = `bold ${b.size}px Arial`;
+      ctx.save();
+      ctx.translate(PAD + LCW, cy); ctx.scale(b.sx, 1);
+      b.lines.forEach((t, k) => ctx.fillText(t, 0, (k - (b.lines.length - 1) / 2) * BREED_LH));
+      ctx.restore();
     });
 
     // Verify
@@ -941,9 +973,7 @@ async function downloadPNG() {
     });
 
     // Save with dynamic filename
-    const animalName = g("f_animal") || "ServiceDog";
-    const ownerName = g("f_name") || "Owner";
-    const fileName = `(${animalName}) ${ownerName}.png`;
+    const fileName = pngName(g("f_animal"), g("f_name"));
     
     const a = document.createElement("a");
     a.download = fileName;

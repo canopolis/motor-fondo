@@ -12,7 +12,7 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: 8.0.x }
       - run: dotnet publish exe/EditorTarjetas.csproj -c Release -o sale -p:DefineConstants=PRUEBA
-      - run: pip install -q playwright pillow && playwright install chromium && curl -sfL -o dog.jpg https://raw.githubusercontent.com/pytorch/vision/main/gallery/assets/dog1.jpg
+      - run: pip install -q websocket-client pillow
       - run: HTML=1 python prueba.py
       - if: always()
         uses: actions/upload-artifact@v4

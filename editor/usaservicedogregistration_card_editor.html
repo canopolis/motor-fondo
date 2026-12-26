@@ -201,6 +201,7 @@
   #carnet2 label input, #carnet2 textarea { display: block; width: 100%; margin-top: 4px; padding: 9px; border: 1px solid #b9c5d1; border-radius: 6px; font-size: 14px; background: #fff; color: #1c2733; }
   #carnet2 label input[type=range] { padding: 0; }
   #carnet2 textarea { resize: vertical; height: 62px; }
+  #carnet2 [readonly] { background: #eef2f6; color: #5b6b7b; cursor: default; resize: none; }
   #carnet2 h2 { font-size: 14px; margin: 20px 0 10px; color: #0d4f9e; }
   #carnet2 h2:first-child { margin-top: 0; }
   #carnet2 .view { position: sticky; top: 24px; align-self: start; }
@@ -399,14 +400,14 @@
 <label>Enlace o texto del QR<textarea id="qr" placeholder="https://">http://www.ada.gov/service_animals_2010.htm</textarea></label>
 <label>Texto debajo del QR<input id="qrlabel" value="INFOSCAN"></label>
 <h2>Textos fijos</h2>
-<label>Título<input id="t1" value="CERTIFIED SERVICE DOG"></label>
-<label>Rótulo 1<input id="l1" value="DOG NAME"></label>
-<label>Rótulo 2<input id="l2" value="BREED OF DOG"></label>
-<label>Rótulo 3<input id="l3" value="HANDLER NAME"></label>
-<label>Rótulo 4<input id="l4" value="TYPE"></label>
-<label>Texto del sello<input id="seal" value="CERTIFIED SERVICE DOG"></label>
-<label>Texto inferior<textarea id="foot">THE ADA MANDATES THAT THIS DOG AND OWNER
-HAVE FULL ACCESS TO ALL PUBLIC PLACES.</textarea></label>
+<label>Título<input id="t1" readonly value="CERTIFIED SERVICE ANIMAL"></label>
+<label>Rótulo 1<input id="l1" readonly value="NAME"></label>
+<label>Rótulo 2<input id="l2" readonly value="BREED"></label>
+<label>Rótulo 3<input id="l3" readonly value="HANDLER NAME"></label>
+<label>Rótulo 4<input id="l4" readonly value="TYPE"></label>
+<label>Texto del sello<input id="seal" readonly value="CERTIFIED SERVICE ANIMAL"></label>
+<label>Texto inferior<textarea id="foot" readonly>PLEASE GRANT FULL ACCESS TO ALL
+PUBLIC PLACES.</textarea></label>
 </form>
 <div class="view"><div class="lienzo"><canvas id="c" width="2026" height="1276"></canvas><div class="cut-overlay" id="cutOverlay2"></div></div>
 <button id="save" type="button">Descargar PNG</button>
@@ -1167,6 +1168,7 @@ function scheduleSave() {
 }
 
 function saveLastWork() {
+  if (window.carnet2 && window.carnet2.guardar) window.carnet2.guardar();
   clearTimeout(saveTimer);
   try {
     const fields = {};
@@ -1262,6 +1264,7 @@ document.getElementById("cardSwitch").onclick = function () {
   const from = $(two ? "keySlot1" : "keySlot2"), to = $(two ? "keySlot2" : "keySlot1");
   while (from.firstChild) to.appendChild(from.firstChild);
   if (!two) scalePreview();
+  try { localStorage.setItem("carnet_activo", two ? "2" : "1"); } catch (e) {}
 };
 </script>
 <script>//---------------------------------------------------------------------
@@ -3629,7 +3632,7 @@ function draw(){
   v('foot').split('\n').slice(0,3).forEach((s,i,a)=>text(s,100,(a.length>2?1140:1172)+i*52,40,1120,{bold:1,color:'#0d4f9e'}));
   ['city','plane','train','bed','anchor','utensils'].forEach((n,i)=>icon(n,1322+i*124,1182,84,'#111'));
 }
-document.querySelectorAll('form input:not([type=file]),textarea').forEach(e=>e.addEventListener('input',draw));
+document.querySelectorAll('form input:not([type=file]),textarea').forEach(e=>e.addEventListener('input',()=>{draw();luego()}));
 $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
   r.onload=()=>{const n=new Image();n.onload=()=>{poner(n,false);quitar()};n.onerror=()=>{$('msg').textContent='No se pudo abrir esa foto. Usa JPG o PNG.'};n.src=r.result};r.readAsDataURL(f)};
 let drag=null;
@@ -3637,18 +3640,36 @@ const pos=e=>{const b=c.getBoundingClientRect(),k=W/b.width;return[(e.clientX-b.
 const inside=([a,b])=>a>P.x&&a<P.x+P.w&&b>P.y&&b<P.y+P.h;
 c.onpointerdown=e=>{const p=pos(e);if(inside(p)){drag=p;c.setPointerCapture(e.pointerId)}};
 c.onpointermove=e=>{const p=pos(e);c.style.cursor=drag||inside(p)?'move':'default';if(drag){ox+=p[0]-drag[0];oy+=p[1]-drag[1];drag=p;draw()}};
-c.onpointerup=c.onpointercancel=()=>drag=null;
+c.onpointerup=c.onpointercancel=()=>{drag=null;luego()};
 c.addEventListener('touchstart',e=>{const t=e.touches[0];if(inside(pos(t)))e.preventDefault()},{passive:false});
 function crc(b){let r=-1;for(const n of b){r^=n;for(let k=0;k<8;k++)r=r&1?r>>>1^0xEDB88320:r>>>1}return(r^-1)>>>0}
-function poner(n,sinFondo){img=n;cut=sinFondo;ox=0;$('zoom').value=1;
-  oy=cut?Math.abs(P.h-n.naturalHeight*Math.min(P.w/n.naturalWidth,P.h/n.naturalHeight))/2:0;draw()}
+// Autoguardado: textos y foto van aparte, para que una foto grande nunca impida guardar los textos
+const GT='carnet2_textos',GF='carnet2_foto',CAMPOS=['dog','breed','handler','type','qr','qrlabel'];
+let listo=false,reloj2=0;
+function guardar(){clearTimeout(reloj2);if(!listo)return;
+  try{const t={zoom:v('zoom'),ox,oy,cut,ocupado};CAMPOS.forEach(i=>t[i]=v(i));localStorage.setItem(GT,JSON.stringify(t))}
+  catch(e){$('msg').textContent='No se pudo guardar el último trabajo.'}}
+const luego=()=>{clearTimeout(reloj2);reloj2=setTimeout(guardar,500)};
+function guardarFoto(){const n=img;if(!n.naturalWidth)return;
+  try{const k=onCanvas(n,cut?1200:1600);localStorage.setItem(GF,cut?k.toDataURL('image/png'):k.toDataURL('image/jpeg',.92))}
+  catch(e){try{localStorage.removeItem(GF)}catch(_){}$('msg').textContent='La foto es muy grande y no se pudo guardar para la próxima vez. Los textos sí se guardaron.'}
+  guardar()}
+async function restaurar(){
+  let t=null,f=null;try{t=JSON.parse(localStorage.getItem(GT));f=localStorage.getItem(GF)}catch(e){}
+  if(t){CAMPOS.forEach(i=>{if(t[i]!==undefined)$(i).value=t[i]});draw()}
+  if(t&&f)try{const n=await loadImg(f);
+    if(!img.naturalWidth){img=n;cut=!!t.cut;$('zoom').value=t.zoom;ox=t.ox;oy=t.oy;draw();
+      if(!cut){if(t.ocupado)quitar();else aviso('',false,true)}}}catch(e){}
+  listo=true}
+function poner(n,sinFondo){listo=true;img=n;cut=sinFondo;ox=0;$('zoom').value=1;
+  oy=cut?Math.abs(P.h-n.naturalHeight*Math.min(P.w/n.naturalWidth,P.h/n.naturalHeight))/2:0;draw();guardarFoto()}
 // Quitar el fondo: el mismo motor del otro carnet
 let turno=0,ocupado=false;
 const aviso=(t,error,boton)=>{const e=$('cutStatus2');e.textContent=t;e.className='cut-status'+(error?' err':'');e.style.display=t?'block':'none';$('cutBtn2').style.display=boton?'block':'none'};
 const falla=e=>e.st===401?(engineKey?'La llave está mal o venció.':'Esta foto todavía tiene su fondo. Conecta la llave para quitarlo.'):e.st===403||e.st===404?'La llave no tiene permiso.':e.net?'No hay conexión a internet.':/^No animal/.test(e.message)?'No se encontró ningún animal en esta foto.':/^It took/.test(e.message)?'Tardó demasiado. Inténtalo otra vez.':'No se pudo quitar el fondo. Inténtalo otra vez.';
 async function quitar(){
   if(!img.naturalWidth)return;
-  const yo=++turno,vivo=()=>yo===turno,t0=Date.now();ocupado=true;$('save').disabled=true;$('cutOverlay2').style.display='flex';
+  const yo=++turno,vivo=()=>yo===turno,t0=Date.now();ocupado=true;guardar();$('save').disabled=true;$('cutOverlay2').style.display='flex';
   const di=()=>{if(!vivo())return;const g=Math.round((Date.now()-t0)/1000),t=Math.floor(g/60)+':'+String(g%60).padStart(2,'0');
     $('cutOverlay2').textContent='Quitando el fondo…\n'+t;aviso('Quitando el fondo… '+t+'. No cierres esta página.')};
   di();const reloj=setInterval(di,1000);
@@ -3659,10 +3680,10 @@ async function quitar(){
     const n=await loadImg(s.url);if(!vivo())return;
     poner(n,true);aviso('✓ Fondo quitado.');
   }catch(e){if(vivo()){aviso(falla(e),true,true);if(e.st===401||(!e.sent&&(e.st===403||e.st===404)))toggleKeyBox(true)}}
-  finally{clearInterval(reloj);if(vivo()){ocupado=false;$('save').disabled=false;$('cutOverlay2').style.display='none'}}
+  finally{clearInterval(reloj);if(vivo()){ocupado=false;guardar();$('save').disabled=false;$('cutOverlay2').style.display='none'}}
 }
 $('cutBtn2').onclick=quitar;
-window.carnet2={ocupado:()=>ocupado,reintentar(){if(!ocupado&&!cut)quitar()}};
+window.carnet2={guardar,ocupado:()=>ocupado,reintentar(){if(!ocupado&&!cut)quitar()}};
 $('save').onclick=async()=>{
   const nombrePng='Carnet '+(nombre(v('dog')).replace(/[^\p{L}\d ._-]/gu,'').trim()||'perro')+'.png';
   $('save').disabled=true;$('msg').textContent='';
@@ -3680,6 +3701,9 @@ $('save').onclick=async()=>{
   finally{$('save').disabled=ocupado}
 };
 draw();
+restaurar();
+// Abre en el último carnet usado
+try{if(localStorage.getItem('carnet_activo')==='2')document.getElementById('cardSwitch').click()}catch(e){}
 })();
 </script>
 </body>

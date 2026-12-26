@@ -400,7 +400,6 @@
 <label>Texto debajo del QR<input id="qrlabel" value="INFOSCAN"></label>
 <h2>Textos fijos</h2>
 <label>Título<input id="t1" value="CERTIFIED SERVICE DOG"></label>
-<label>Subtítulo<input id="t2" value=""></label>
 <label>Rótulo 1<input id="l1" value="DOG NAME"></label>
 <label>Rótulo 2<input id="l2" value="BREED OF DOG"></label>
 <label>Rótulo 3<input id="l3" value="HANDLER NAME"></label>
@@ -3609,7 +3608,6 @@ function draw(){
   x.strokeStyle='#dfe1e1';x.lineWidth=3;
   for(let y=-30;y<H+30;y+=17){x.beginPath();for(let i=0;i<=W+12;i+=12)x.lineTo(i,y+13*Math.sin(i/62+y/90)+7*Math.sin(i/170));x.stroke()}
   text(v('t1'),100,132,118,1490,{fill:v('t1').length>14});
-  text(v('t2'),100,244,96,1490,{fill:v('t2').length>18});
   x.fillStyle='#d8202a';x.save();x.translate(1848,132);
   for(let i=0;i<3;i++){x.fillRect(-26,-88,52,176);x.rotate(Math.PI/3)}x.restore();
   icon('staff-snake',1848,132,118,'#fff');
@@ -3617,7 +3615,7 @@ function draw(){
   if(img.naturalWidth){
     const k=Math[cut?'min':'max'](P.w/img.naturalWidth,P.h/img.naturalHeight)*v('zoom'),w=img.naturalWidth*k,h=img.naturalHeight*k;
     const mx=(w-P.w)/2,my=(h-P.h)/2,ax=Math.abs(mx),ay=Math.abs(my);ox=Math.max(-ax,Math.min(ax,ox));oy=Math.max(-ay,Math.min(ay,oy));
-    x.save();x.beginPath();x.rect(P.x,P.y,P.w,P.h);x.clip();x.fillStyle='#fff';x.fillRect(P.x,P.y,P.w,P.h);
+    x.save();x.beginPath();x.rect(P.x,P.y,P.w,P.h);x.clip();if(!cut){x.fillStyle='#fff';x.fillRect(P.x,P.y,P.w,P.h)} // sin fondo se ve el del carnet
     x.drawImage(img,P.x-mx+ox,P.y-my+oy,w,h);x.restore();
   }
   else text('DOG PHOTO',P.x+P.w/2,P.y+P.h/2+16,48,P.w-60,{center:1,color:'#999'});

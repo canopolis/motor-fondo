@@ -20,9 +20,7 @@ jobs:
           Start-Sleep 20; $p.Refresh(); $r=New-Object U+R; [U]::GetWindowRect($p.MainWindowHandle,[ref]$r)|Out-Null; "$($r.L) $($r.T) $($r.Ri) $($r.B)"
           Foto a
           Clic ($r.L+8+335) ($r.T+31+32); Start-Sleep 3; Foto b
-          Clic ($r.L+8+780) ($r.T+31+[int]640); Start-Sleep 4; Foto c
+          Clic ($r.L+8+780) ($r.T+31+465); Start-Sleep 4; Foto c
           [Windows.Forms.SendKeys]::SendWait('^a'); [Windows.Forms.SendKeys]::SendWait("$pwd\guardado.png{ENTER}"); Start-Sleep 4; Foto d
           "guardado: $(Test-Path guardado.png)"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: fotos, path: "*.png", retention-days: 1 }
+          foreach($n in 'b','c','guardado'){ if(Test-Path "$n.png"){ $i=[Drawing.Image]::FromFile("$pwd\$n.png"); "medida $n $($i.Width) $($i.Height) $($i.HorizontalResolution)"; $m=New-Object IO.MemoryStream; $t=New-Object Drawing.Bitmap $i,1000,([int](1000*$i.Height/$i.Width)); $t.Save($m,[Drawing.Imaging.ImageFormat]::Jpeg); $x=[Convert]::ToBase64String($m.ToArray()); for($k=0;$k -lt $x.Length;$k+=4000){ "IMG $n " + $x.Substring($k,[Math]::Min(4000,$x.Length-$k)) } } }

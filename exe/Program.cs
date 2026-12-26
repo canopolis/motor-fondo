@@ -76,10 +76,33 @@ class Ventana : Form
             if (e.Source != Sitio) return;
             using var j = JsonDocument.Parse(e.WebMessageAsJson);
             if (j.RootElement.TryGetProperty("key", out var k)) GuardarLlave(k.GetString() ?? "");
+            if (j.RootElement.TryGetProperty("png", out var p) && j.RootElement.TryGetProperty("name", out var n))
+            {
+                string png = p.GetString() ?? "", nombre = n.GetString() ?? "";
+                BeginInvoke(() => GuardarPng(png, nombre));
+            }
         };
         await c.AddScriptToExecuteOnDocumentCreatedAsync(
             $"if (location.href === {JsonSerializer.Serialize(Sitio)}) window.__editorExe = {{ key: {JsonSerializer.Serialize(LeerLlave())} }};");
         c.Navigate(Sitio);
+    }
+
+    // Pregunta la carpeta y el nombre; Windows recuerda la ultima carpeta usada
+    void GuardarPng(string png, string nombre)
+    {
+        object r;
+        try
+        {
+            using var d = new SaveFileDialog { Title = "Save card as", FileName = nombre, Filter = "PNG (*.png)|*.png", DefaultExt = "png", AddExtension = true, OverwritePrompt = true };
+            if (d.ShowDialog(this) == DialogResult.OK)
+            {
+                File.WriteAllBytes(d.FileName, Convert.FromBase64String(png));
+                r = new { saved = true };
+            }
+            else r = new { saved = false };
+        }
+        catch (Exception e) { r = new { saved = false, error = e.Message }; }
+        web.CoreWebView2?.PostWebMessageAsJson(JsonSerializer.Serialize(r));
     }
 
     // La llave queda cifrada por Windows para este usuario: copiada a otra PC no sirve.

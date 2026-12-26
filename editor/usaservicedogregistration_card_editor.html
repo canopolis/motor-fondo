@@ -829,10 +829,32 @@ function pngName(animal, owner) {
   return ([nice(animal), nice(owner)].filter(Boolean).join(" de ") || "Service Dog") + ".png";
 }
 
+// En el .exe la ventana "Guardar como" la abre Windows
+function hostSave(name, png) {
+  return new Promise(res => {
+    HOST.addEventListener("message", function f(e) {
+      if (!e.data || e.data.saved === undefined) return;
+      HOST.removeEventListener("message", f); res(e.data);
+    });
+    HOST.postMessage({ png, name });
+  });
+}
+
 async function downloadPNG() {
   if (cutBusy) return;
   const btn = document.getElementById("dlBtn");
   btn.disabled = true;
+  const fileName = pngName(g("f_animal"), g("f_name"));
+
+  // En Chrome y Edge se escoge la carpeta; donde no existe esa ventana, decide el navegador
+  let target = null;
+  if (!HOST && window.showSaveFilePicker) {
+    try {
+      target = await showSaveFilePicker({ suggestedName: fileName, types: [{ description: "PNG", accept: { "image/png": [".png"] } }] });
+    } catch (err) {
+      if (err.name === "AbortError") { btn.disabled = cutBusy; return; }
+    }
+  }
   btn.textContent = "⏳ Generating…";
 
   try {
@@ -972,14 +994,24 @@ async function downloadPNG() {
       });
     });
 
-    // Save with dynamic filename
-    const fileName = pngName(g("f_animal"), g("f_name"));
-    
-    const a = document.createElement("a");
-    a.download = fileName;
-    a.href = canvas.toDataURL("image/png");
-    a.click();
-    showToast("✓ PNG downloaded — print-ready at 300 dpi", true);
+    // Save
+    const url = canvas.toDataURL("image/png");
+    let saved = true;
+    if (HOST) {
+      const r = await hostSave(fileName, url.split(",")[1]);
+      if (r.error) throw new Error(r.error);
+      saved = r.saved;
+    } else if (target) {
+      const w = await target.createWritable();
+      await w.write(await new Promise(res => canvas.toBlob(res, "image/png")));
+      await w.close();
+    } else {
+      const a = document.createElement("a");
+      a.download = fileName;
+      a.href = url;
+      a.click();
+    }
+    if (saved) showToast("✓ PNG saved — print-ready at 300 dpi", true);
 
   } catch (err) {
     showToast("Error: " + err.message, false);

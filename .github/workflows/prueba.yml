@@ -3,26 +3,11 @@ on: { push: { branches: [prueba-106] } }
 jobs:
   p:
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with: { dotnet-version: 8.0.x }
-      - run: dotnet publish exe/EditorTarjetas.csproj -c Release -o sale
       - shell: powershell
         run: |
-          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
-          Add-Type 'using System;using System.Runtime.InteropServices;public class U{[DllImport("user32.dll")]public static extern void mouse_event(int f,int x,int y,int d,int e);[DllImport("user32.dll")]public static extern bool SetProcessDPIAware();[DllImport("user32.dll")]public static extern bool GetWindowRect(IntPtr h,out R r);public struct R{public int L,T,Ri,B;}}'
-          [U]::SetProcessDPIAware() | Out-Null
-          function Foto($n){$b=[Windows.Forms.SystemInformation]::VirtualScreen;$i=New-Object Drawing.Bitmap $b.Width,$b.Height;[Drawing.Graphics]::FromImage($i).CopyFromScreen(0,0,0,0,$i.Size);$i.Save("$pwd\$n.png")}
-          function Clic($x,$y){[Windows.Forms.Cursor]::Position=New-Object Drawing.Point $x,$y;Start-Sleep -m 300;[U]::mouse_event(2,0,0,0,0);[U]::mouse_event(4,0,0,0,0)}
-          $p=Start-Process sale\Tarjeta-de-Servicio.exe -PassThru
-          Start-Sleep 20; $p.Refresh(); $r=New-Object U+R; [U]::GetWindowRect($p.MainWindowHandle,[ref]$r)|Out-Null; "$($r.L) $($r.T) $($r.Ri) $($r.B)"
-          Foto a
-          function Pon($x,$y,$t){Clic $x $y;Start-Sleep -m 400;[Windows.Forms.SendKeys]::SendWait('^a');[Windows.Forms.SendKeys]::SendWait($t);Start-Sleep -m 400}
-          Pon 160 170 'PRUEBA UNO'
-          Clic 343 63; Start-Sleep 2; Pon 200 180 'Luna Dos'
-          $p.CloseMainWindow() | Out-Null; "cerro: $($p.WaitForExit(15000))"
-          $p=Start-Process sale\Tarjeta-de-Servicio.exe -PassThru; Start-Sleep 12; Foto b
-          Clic 343 63; Start-Sleep 2; Foto c
-          foreach($n in 'b','c'){ if(Test-Path "$n.png"){ $i=[Drawing.Image]::FromFile("$pwd\$n.png"); "medida $n $($i.Width) $($i.Height) $($i.HorizontalResolution)"; $m=New-Object IO.MemoryStream; $t=New-Object Drawing.Bitmap $i,1000,([int](1000*$i.Height/$i.Width)); $t.Save($m,[Drawing.Imaging.ImageFormat]::Jpeg); $x=[Convert]::ToBase64String($m.ToArray()); for($k=0;$k -lt $x.Length;$k+=4000){ "IMG $n " + $x.Substring($k,[Math]::Min(4000,$x.Length-$k)) } } }
+          $e="C:\Program Files\Google\Chrome\Application\chrome.exe"
+          Start-Process $e -Wait -ArgumentList '--headless=new','--disable-gpu','--hide-scrollbars','--window-size=1300,760','--virtual-time-budget=5000',"--screenshot=$pwd\b.png","file:///$($pwd.Path.Replace('\','/'))/boceto.html"
+          $x=[Convert]::ToBase64String([IO.File]::ReadAllBytes("$pwd\b.png")); for($k=0;$k -lt $x.Length;$k+=4000){ "IMG b " + $x.Substring($k,[Math]::Min(4000,$x.Length-$k)) }

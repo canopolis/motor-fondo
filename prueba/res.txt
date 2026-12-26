@@ -1,0 +1,7 @@
+1 nombre propuesto: Zeus de Amber Larnett
+1 cancelado: [] []
+2 escritorio: ['Zeus de Amber Larnett.png'] descargas: [] (1013, 638)
+3 recuerda carpeta: ['Zeus de Amber Larnett.png', 'segunda.png'] []
+4 otra carpeta: ['x.png']
+5 repetir nombre: ['Confirm Save As', 'Save card as', 'Tarjeta de Servicio', 'C:\\ProgramData\\GitHub\\HostedComputeAgent\\hosted-compute-agent', 'Program Manager']
+FIN

@@ -30,7 +30,8 @@ class Ventana : Form
     {
         Text = "Service Dog Card Editor";
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-        ClientSize = new Size(1180, 900);
+        var area = Screen.PrimaryScreen!.WorkingArea;
+        Size = new Size(Math.Min(1200, area.Width), Math.Min(940, area.Height));
         StartPosition = FormStartPosition.CenterScreen;
         BackColor = Color.White;
         Controls.Add(web);
@@ -43,7 +44,11 @@ class Ventana : Form
         try
         {
             Directory.CreateDirectory(carpeta);
-            var env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(carpeta, "datos"));
+            CoreWebView2EnvironmentOptions? op = null;
+#if PRUEBA
+            op = new() { AdditionalBrowserArguments = "--remote-debugging-port=9222" };
+#endif
+            var env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(carpeta, "datos"), op);
             await web.EnsureCoreWebView2Async(env);
         }
         catch (WebView2RuntimeNotFoundException)

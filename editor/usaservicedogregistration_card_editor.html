@@ -386,7 +386,7 @@
 <div id="carnet2" hidden>
 <form onsubmit="return false">
 <h2>Datos</h2>
-<label>Nombre del perro<input id="dog" value="Buddy"></label>
+<label>Nombre del animal<input id="dog" value="Buddy"></label>
 <label>Raza<input id="breed" value="Labrador Retriever"></label>
 <label>Nombre del guía<input id="handler" value="Jane Doe"></label>
 <label>Tipo<input id="type" value="Medical Alert"></label>
@@ -3621,7 +3621,7 @@ function draw(){
     x.save();x.beginPath();x.rect(P.x,P.y,P.w,P.h);x.clip();if(!cut){x.fillStyle='#fff';x.fillRect(P.x,P.y,P.w,P.h)} // sin fondo se ve el del carnet
     x.drawImage(img,P.x-mx+ox,P.y-my+oy,w,h);x.restore();
   }
-  else text('DOG PHOTO',P.x+P.w/2,P.y+P.h/2+16,48,P.w-60,{center:1,color:'#999'});
+  else text('ANIMAL PHOTO',P.x+P.w/2,P.y+P.h/2+16,48,P.w-60,{center:1,color:'#999'});
   x.strokeStyle='#111';x.lineWidth=6;x.strokeRect(P.x,P.y,P.w,P.h);
   [['l1',nombre(v('dog'))],['l2',v('breed')],['l3',nombre(v('handler'))],['l4',v('type')]].forEach(([l,s],i)=>{
     const y=430+i*137;text(v(l),838,y,38,660,{bold:1});text(s,838,y+56,56,660,{bold:1})});

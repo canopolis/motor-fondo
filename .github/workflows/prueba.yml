@@ -1,0 +1,28 @@
+name: prueba
+on: { push: { branches: [prueba-106] } }
+jobs:
+  p:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 8.0.x }
+      - run: dotnet publish exe/EditorTarjetas.csproj -c Release -o sale
+      - shell: powershell
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          Add-Type 'using System;using System.Runtime.InteropServices;public class U{[DllImport("user32.dll")]public static extern void mouse_event(int f,int x,int y,int d,int e);[DllImport("user32.dll")]public static extern bool SetProcessDPIAware();[DllImport("user32.dll")]public static extern bool GetWindowRect(IntPtr h,out R r);public struct R{public int L,T,Ri,B;}}'
+          [U]::SetProcessDPIAware() | Out-Null
+          function Foto($n){$b=[Windows.Forms.SystemInformation]::VirtualScreen;$i=New-Object Drawing.Bitmap $b.Width,$b.Height;[Drawing.Graphics]::FromImage($i).CopyFromScreen(0,0,0,0,$i.Size);$i.Save("$pwd\$n.png")}
+          function Clic($x,$y){[Windows.Forms.Cursor]::Position=New-Object Drawing.Point $x,$y;Start-Sleep -m 300;[U]::mouse_event(2,0,0,0,0);[U]::mouse_event(4,0,0,0,0)}
+          $p=Start-Process sale\Tarjeta-de-Servicio.exe -PassThru
+          Start-Sleep 20; $p.Refresh(); $r=New-Object U+R; [U]::GetWindowRect($p.MainWindowHandle,[ref]$r)|Out-Null; "$($r.L) $($r.T) $($r.Ri) $($r.B)"
+          Foto a
+          Clic ($r.L+8+335) ($r.T+31+32); Start-Sleep 3; Foto b
+          Clic ($r.L+8+780) ($r.T+31+[int]640); Start-Sleep 4; Foto c
+          [Windows.Forms.SendKeys]::SendWait('^a'); [Windows.Forms.SendKeys]::SendWait("$pwd\guardado.png{ENTER}"); Start-Sleep 4; Foto d
+          "guardado: $(Test-Path guardado.png)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: fotos, path: "*.png", retention-days: 1 }

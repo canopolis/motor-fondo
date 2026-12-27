@@ -1,0 +1,16 @@
+name: prueba
+on: { push: { branches: [prueba-110] } }
+permissions: { contents: write, actions: write }
+jobs:
+  p:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 8.0.x }
+      - run: dotnet publish exe/EditorTarjetas.csproj -c Release -o sale
+      - run: npm i --no-save playwright-core && curl -sfL -o perro.jpg https://raw.githubusercontent.com/pytorch/hub/master/images/dog.jpg && ls -la perro.jpg
+      - run: node prueba.mjs
+        env: { LLAVE: "${{ github.token }}" }

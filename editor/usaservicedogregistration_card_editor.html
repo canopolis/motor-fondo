@@ -133,7 +133,7 @@
   .preview-sub { margin-top: 7px; font-size: 10px; color: #8a95a8; }
 
   /* ── Card canvas ── */
-  #cardRoot {
+  #cardRoot, #cardRoot3 {
     width: 1013px; height: 638px;
     position: relative; background: #fff;
     font-family: Arial, Helvetica, sans-serif;
@@ -183,14 +183,14 @@
     border-radius: 8px;
   }
 
-  #qrImg { position: absolute; display: block; }
-  /* ── Interruptor entre los dos carnets ── */
-  .switch-row { display: flex; align-items: center; gap: 10px; font-family: Verdana, sans-serif; font-size: 12px; font-weight: bold; color: #8a95a8; }
-  .switch-row span.on { color: #1245CC; }
-  .switch { position: relative; width: 50px; height: 26px; flex-shrink: 0; border: none; border-radius: 13px; background: #1245CC; cursor: pointer; }
-  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .15s; }
-  .switch[aria-checked="true"]::after { left: 27px; }
-  .switch:focus-visible { outline: 3px solid #7fb2ee; outline-offset: 2px; }
+  #qrImg, #qrImg3 { position: absolute; display: block; }
+  /* ── Interruptor de tres posiciones ── */
+  .switch { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); width: 480px; max-width: 100%; padding-bottom: 28px; font-family: Verdana, sans-serif; }
+  .switch::before { content: ""; position: absolute; left: calc(100% / 6 - 13px); right: calc(100% / 6 - 13px); bottom: 0; height: 26px; border-radius: 13px; background: radial-gradient(circle, #9db8f5 3px, transparent 3.5px) 0 0 / 26px 26px no-repeat, radial-gradient(circle, #9db8f5 3px, transparent 3.5px) 50% 0 / 26px 26px no-repeat, radial-gradient(circle, #9db8f5 3px, transparent 3.5px) 100% 0 / 26px 26px no-repeat, #1245CC; }
+  .switch::after { content: ""; position: absolute; bottom: 3px; left: calc(100% / 6 - 10px + (var(--pos, 1) - 1) * 100% / 3); width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .15s; pointer-events: none; }
+  .switch button { position: relative; z-index: 1; margin-bottom: -28px; padding: 0 4px 31px; border: none; background: none; cursor: pointer; font-family: inherit; font-size: 12px; font-weight: bold; color: #6b7789; text-align: center; }
+  .switch button[aria-checked="true"] { color: #1245CC; }
+  .switch button:focus-visible { outline: 3px solid #7fb2ee; outline-offset: 2px; border-radius: 6px; }
   [hidden] { display: none !important; }
 
   /* ── Carnet Certified Service Dog ── */
@@ -223,10 +223,10 @@
 
 <div class="topbar">
   <div class="topbar-badge">🐾 TARJETA DE SERVICIO</div>
-  <div class="switch-row">
-    <span id="sw1" class="on">Service Dog</span>
-    <button type="button" class="switch" id="cardSwitch" role="switch" aria-checked="false" aria-label="Certified Service Dog"></button>
-    <span id="sw2">Certified Service Dog</span>
+  <div class="switch" id="cardSwitch" role="radiogroup" aria-label="Card">
+    <button type="button" role="radio" data-card="1" aria-checked="true">Service Dog</button>
+    <button type="button" role="radio" data-card="2" aria-checked="false" tabindex="-1">Certified Service Dog</button>
+    <button type="button" role="radio" data-card="3" aria-checked="false" tabindex="-1">Service Animal</button>
   </div>
   <div class="topbar-sub" id="topbarSub">CR80 · 1013 × 638 px · 300 dpi</div>
 </div>
@@ -413,6 +413,9 @@ PUBLIC PLACES.</textarea></label>
 <button id="save" type="button">Descargar PNG</button>
 <p>Arrastra la foto dentro del carnet para acomodarla. El PNG sale a tamaño de tarjeta estándar (85.6 × 54 mm) a 600 dpi.</p><p id="msg" role="alert"></p></div>
 </div>
+
+<!-- ── CARNET SERVICE ANIMAL: se arma abajo con el mismo diseño del primero ── -->
+<div class="layout" id="carnet3" hidden></div>
 
 <script>
 // ── Layout constants (all in card px) ──────────────────────────────────
@@ -662,8 +665,9 @@ function toggleKeyBox(show) {
 async function saveEngineKey() {
   const input = document.getElementById("engineKey"), btn = document.getElementById("keySave");
   const typed = input.value.trim(), before = engineKey;
-  if (!typed || cutBusy || carnet2.ocupado()) return;
+  if (!typed || cutBusy || carnet2.ocupado() || carnet3.ocupado()) return;
   engineKey = typed;
+  const end = document.getElementById("carnet3").hidden ? "" : "3";
   btn.disabled = true;
   try {
     await engine("actions/workflows/recorte.yml");
@@ -672,12 +676,13 @@ async function saveEngineKey() {
     else try { localStorage.setItem(ENGINE_KEY, typed); } catch (e) {}
     input.value = "";
     toggleKeyBox(false);
-    showToast("✓ Background removal connected", true);
+    showToast("✓ Background removal connected", true, end);
     if (photoDataURL && photoState === "no") cutPhoto();
     carnet2.reintentar();
+    carnet3.reintentar();
   } catch (e) {
     engineKey = before;
-    showToast(e.message, false);
+    showToast(e.message, false, end);
   }
   btn.disabled = false;
 }
@@ -928,9 +933,13 @@ function hostSave(name, png) {
   });
 }
 
-async function downloadPNG() {
-  if (cutBusy) return;
-  const btn = document.getElementById("dlBtn");
+// Lo que cambia entre el carnet Service Dog y el Service Animal; el dibujo es el mismo
+const CARD1 = { title: "SERVICE DOG", end: "", photo: () => photoDataURL, logo: () => watermarkDataURL, busy: () => cutBusy };
+
+async function downloadPNG(card = CARD1) {
+  if (card.busy()) return;
+  const el = id => document.getElementById(id + card.end), g = id => el(id).value;
+  const btn = el("dlBtn");
   btn.disabled = true;
   const fileName = pngName(g("f_animal"), g("f_name"));
 
@@ -940,7 +949,7 @@ async function downloadPNG() {
     try {
       target = await showSaveFilePicker({ suggestedName: fileName, types: [{ description: "PNG", accept: { "image/png": [".png"] } }] });
     } catch (err) {
-      if (err.name === "AbortError") { btn.disabled = cutBusy; return; }
+      if (err.name === "AbortError") { btn.disabled = card.busy(); return; }
     }
   }
   btn.textContent = "⏳ Generating…";
@@ -955,7 +964,7 @@ async function downloadPNG() {
     ctx.fillRect(0, 0, CW, CH);
 
     // Watermark logo (drawn first, behind everything, at opacity 0.25)
-    if (watermarkDataURL) {
+    if (card.logo()) {
       await new Promise((res) => {
         const wmImg = new Image();
         wmImg.onload = () => {
@@ -963,7 +972,7 @@ async function downloadPNG() {
           const wmX = (CW - wmW) / 2;
           const wmY = (CH - wmH) / 2;
           ctx.save();
-          ctx.globalAlpha = parseFloat(document.getElementById("wmOpacity").value);
+          ctx.globalAlpha = parseFloat(el("wmOpacity").value);
           const ar = wmImg.width / wmImg.height;
           const boxAr = wmW / wmH;
           let dw, dh;
@@ -976,7 +985,7 @@ async function downloadPNG() {
           res();
         };
         wmImg.onerror = () => res();
-        wmImg.src = watermarkDataURL;
+        wmImg.src = card.logo();
       });
     }
 
@@ -986,7 +995,7 @@ async function downloadPNG() {
     ctx.fillStyle = "#fff";
     ctx.font = `bold italic ${Math.round(HH * 0.61)}px Arial`;
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText("SERVICE DOG", CW / 2, HH / 2);
+    ctx.fillText(card.title, CW / 2, HH / 2);
 
     // Footer
     ctx.fillStyle = BLUE;
@@ -1009,7 +1018,7 @@ async function downloadPNG() {
       ["Name:", g("f_name")],
       ["Animal Name:", g("f_animal")],
       ["Breed:", g("f_breed")],
-      ["Disability:", document.getElementById("f_disability").options[document.getElementById("f_disability").selectedIndex].value],
+      ["Disability:", el("f_disability").options[el("f_disability").selectedIndex].value],
       ["ID Number:", g("f_id")],
     ];
     vals.forEach(([lbl, val], i) => {
@@ -1035,7 +1044,7 @@ async function downloadPNG() {
     ctx.fillText(g("f_vlink"), V_CENTER, VERIFY_TOP + VFS2 * 1.35);
 
     // Photo - contain fit, no cropping, transparent bg respected
-    if (photoDataURL) {
+    if (card.photo()) {
       await new Promise((res, rej) => {
         const img = new Image();
         img.onload = () => {
@@ -1057,7 +1066,7 @@ async function downloadPNG() {
           res();
         };
         img.onerror = rej;
-        img.src = photoDataURL;
+        img.src = card.photo();
       });
     }
 
@@ -1099,19 +1108,19 @@ async function downloadPNG() {
       a.href = url;
       a.click();
     }
-    if (saved) showToast("✓ PNG saved — print-ready at 300 dpi", true);
+    if (saved) showToast("✓ PNG saved — print-ready at 300 dpi", true, card.end);
 
   } catch (err) {
-    showToast("Error: " + err.message, false);
+    showToast("Error: " + err.message, false, card.end);
   }
 
-  btn.disabled = cutBusy;
+  btn.disabled = card.busy();
   btn.textContent = "⬇ Save PNG";
 }
 
 // ── Toast ──────────────────────────────────────────────────────────────
-function showToast(msg, ok) {
-  const t = document.getElementById("toast");
+function showToast(msg, ok, end = "") {
+  const t = document.getElementById("toast" + end);
   t.textContent = msg;
   t.className = "toast " + (ok ? "ok" : "err");
   t.style.display = "block";
@@ -1169,6 +1178,7 @@ function scheduleSave() {
 
 function saveLastWork() {
   if (window.carnet2 && window.carnet2.guardar) window.carnet2.guardar();
+  if (window.carnet3 && window.carnet3.guardar) window.carnet3.guardar();
   clearTimeout(saveTimer);
   try {
     const fields = {};
@@ -1252,19 +1262,186 @@ window.addEventListener("load", () => {
   render();
   updateQR();
 });
-window.addEventListener("resize", () => { if (!document.getElementById("carnet1").hidden) scalePreview(); });
+window.addEventListener("resize", () => { if (!document.getElementById("carnet1").hidden) scalePreview(); if (!document.getElementById("carnet3").hidden) carnet3.escala(); });
 
-// ── Interruptor: cambia de un carnet al otro; cada uno conserva sus datos y su foto ──
-document.getElementById("cardSwitch").onclick = function () {
-  const two = this.getAttribute("aria-checked") !== "true", $ = id => document.getElementById(id);
-  this.setAttribute("aria-checked", two);
-  $("sw1").className = two ? "" : "on"; $("sw2").className = two ? "on" : "";
-  $("carnet1").hidden = two; $("carnet2").hidden = !two;
-  $("topbarSub").textContent = two ? "CR80 · 2026 × 1276 px · 600 dpi" : "CR80 · 1013 × 638 px · 300 dpi";
-  const from = $(two ? "keySlot1" : "keySlot2"), to = $(two ? "keySlot2" : "keySlot1");
-  while (from.firstChild) to.appendChild(from.firstChild);
-  if (!two) scalePreview();
-  try { localStorage.setItem("carnet_activo", two ? "2" : "1"); } catch (e) {}
+// ── Carnet Service Animal: el mismo diseño del primero, con sus propios datos, foto, logo y guardado ──
+(() => {
+  // Se copia aquí, antes de restaurar el último trabajo del primero, así nace con los valores de fábrica
+  const root = document.getElementById("carnet3"), copy = document.getElementById("carnet1").cloneNode(true);
+  copy.querySelector("#keySlot1").replaceChildren();
+  copy.querySelectorAll("*").forEach(e => {
+    [...e.attributes].forEach(a => { if (a.name.startsWith("on")) e.removeAttribute(a.name); });
+    if (e.id) e.id = e.id === "keySlot1" ? "keySlot3" : e.id + "3";
+  });
+  root.append(...copy.children);
+  const $ = id => document.getElementById(id + "3"), val = id => $(id).value;
+  root.querySelector(".c-hdr span").textContent = "SERVICE ANIMAL";
+
+  let photo = null, logo = null, state = "", turn = 0, busy = false, ready = false, timer = null, qrWait = null;
+
+  // Los textos van en localStorage y las imágenes en IndexedDB, para no quitarle espacio a los otros dos carnets
+  const KEY = "carnet3_textos";
+  const store = (mode, run) => new Promise((ok, no) => {
+    const o = indexedDB.open("carnet3", 1);
+    o.onupgradeneeded = () => o.result.createObjectStore("imagenes");
+    o.onerror = () => no(o.error);
+    o.onsuccess = () => {
+      const db = o.result, t = db.transaction("imagenes", mode), q = run(t.objectStore("imagenes"));
+      t.oncomplete = () => { db.close(); ok(q.result); };
+      t.onabort = t.onerror = () => { db.close(); no(t.error); };
+    };
+  });
+  const keep = async (name, data) => {
+    try { await store("readwrite", s => data ? s.put(data, name) : s.delete(name)); }
+    catch (e) { showToast("Autosave: the " + (name === "photo" ? "dog photo" : "watermark logo") + " was NOT saved. Text fields were saved.", false, "3"); }
+  };
+  const keepPhoto = () => keep("photo", photo && { url: photo, state });
+  function guardar() {
+    clearTimeout(timer);
+    if (!ready) return;
+    try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(SAVE_FIELDS.map(id => [id, val(id)])))); }
+    catch (e) { showToast("Autosave failed: the browser did not allow saving.", false, "3"); }
+  }
+  const later = () => { clearTimeout(timer); timer = setTimeout(guardar, 500); };
+
+  function draw() {
+    [["val_name", "f_name"], ["val_animal", "f_animal"], ["val_disability", "f_disability"], ["val_id", "f_id"]].forEach(([a, b]) => { $(a).textContent = val(b); });
+    const br = breedLayout(val("f_breed"));
+    $("val_breed").textContent = br.lines.join("\n");
+    $("val_breed").style.cssText += `;white-space:pre;overflow:visible;flex-shrink:0;font-size:${br.size}px;line-height:${br.lines.length > 1 ? BREED_LH + "px" : "normal"};transform-origin:0 50%;transform:${br.sx < 1 ? `scaleX(${br.sx})` : "none"}`;
+    $("verifyDiv").replaceChildren(val("f_vline"), document.createElement("br"), val("f_vlink"));
+    $("watermarkLogo").style.opacity = val("wmOpacity");
+  }
+  function drawQR() {
+    QRCode.toDataURL(val("f_qr") || " ", { width: 400, margin: 2, errorCorrectionLevel: "H", color: { dark: "#000000", light: "#ffffff" } },
+      (err, url) => { if (!err) $("qrImg").src = url; });
+  }
+  function escala() {
+    const outer = $("previewOuter"), inner = $("previewInner"), w = Math.min(outer.parentElement.offsetWidth - 10, 720);
+    outer.style.width = w + "px"; outer.style.height = Math.round(CH * w / CW) + "px";
+    inner.style.width = CW + "px"; inner.style.height = CH + "px"; inner.style.transform = `scale(${w / CW})`;
+    $("previewSub").textContent = `Scaled preview · actual output ${CW}×${CH}px at 300dpi`;
+  }
+
+  // ── Foto ──
+  function say(text, isError, offerButton) {
+    $("cutStatus").textContent = text;
+    $("cutStatus").className = "cut-status" + (isError ? " err" : "");
+    $("cutStatus").style.display = text ? "block" : "none";
+    $("cutBtn").style.display = offerButton ? "block" : "none";
+  }
+  function stop() { turn++; busy = false; $("cutOverlay").style.display = "none"; $("dlBtn").disabled = false; }
+  function showPhoto() {
+    let img = $("photoBox").querySelector("img");
+    if (!photo) { if (img) img.remove(); }
+    else {
+      if (!img) { img = document.createElement("img"); $("photoBox").appendChild(img); }
+      img.src = photo; $("thumbImg").src = photo;
+    }
+    $("photoPlaceholder").style.display = photo ? "none" : "";
+    $("thumbRow").style.display = photo ? "flex" : "none";
+    $("uploadLabelText").textContent = photo ? "📷 Change Photo" : "📷 Upload Dog Photo";
+  }
+  async function cut() {
+    if (!photo) return;
+    stop();
+    const mine = turn, alive = () => mine === turn, t0 = Date.now();
+    state = "pending"; busy = true; keepPhoto();
+    $("dlBtn").disabled = true; $("cutOverlay").style.display = "flex";
+    const tick = () => {
+      if (!alive()) return;
+      const s = Math.round((Date.now() - t0) / 1000), t = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+      $("cutOverlay").textContent = "Removing background…\n" + t;
+      say("Removing background… " + t + ". Keep this page open.");
+    };
+    tick();
+    const clock = setInterval(tick, 1000);
+    try {
+      const res = await engineCut(photo, alive);
+      if (!res || !alive()) return;
+      if (res.url) { photo = res.url; showPhoto(); }
+      state = "done"; keepPhoto();
+      say(res.already ? "✓ This photo already has no background." : "✓ Background removed.");
+    } catch (e) {
+      if (alive()) {
+        state = "no"; keepPhoto();
+        say(e.message, true, true);
+        if (e.st === 401 || (!e.sent && (e.st === 403 || e.st === 404))) toggleKeyBox(true);
+      }
+    } finally {
+      clearInterval(clock);
+      if (alive()) stop();
+    }
+  }
+  const read = (e, done) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => done(r.result);
+    r.readAsDataURL(f);
+  };
+  $("photoInput").onclick = $("logoInput").onclick = e => { e.target.value = ""; };
+  $("photoInput").onchange = e => read(e, url => { photo = url; showPhoto(); cut(); });
+  $("cutBtn").onclick = cut;
+  $("thumbRow").querySelector("button").onclick = () => { stop(); photo = null; state = ""; say(""); showPhoto(); keepPhoto(); };
+
+  // ── Logo ──
+  function showLogo() {
+    if (logo) { $("watermarkLogo").src = logo; $("logoThumbImg").src = logo; }
+    $("watermarkLogo").style.display = logo ? "" : "none";
+    $("logoThumbRow").style.display = logo ? "flex" : "none";
+    $("logoUploadLabelText").textContent = logo ? "🔰 Change Watermark Logo" : "🔰 Upload Watermark Logo";
+  }
+  $("logoInput").onchange = e => read(e, url => { logo = url; showLogo(); keep("logo", logo); });
+  $("logoThumbRow").querySelector("button").onclick = () => { logo = null; showLogo(); keep("logo", null); };
+
+  SAVE_FIELDS.forEach(id => $(id).addEventListener("input", () => {
+    draw(); later();
+    if (id === "f_qr") { clearTimeout(qrWait); qrWait = setTimeout(drawQR, 400); }
+  }));
+  $("dlBtn").onclick = () => downloadPNG({ title: "SERVICE ANIMAL", end: "3", photo: () => photo, logo: () => logo, busy: () => busy });
+
+  window.carnet3 = { guardar, escala, ocupado: () => busy, reintentar() { if (!busy && photo && state === "no") cut(); } };
+
+  window.addEventListener("load", async () => {
+    try {
+      const t = JSON.parse(localStorage.getItem(KEY));
+      if (t) SAVE_FIELDS.forEach(id => { if (t[id] !== undefined) $(id).value = t[id]; });
+    } catch (e) {}
+    ready = true;
+    draw(); drawQR();
+    try {
+      const [p, l] = await Promise.all(["photo", "logo"].map(n => store("readonly", s => s.get(n))));
+      if (l && !logo) { logo = l; showLogo(); }
+      if (p && !photo) {
+        photo = p.url; state = p.state; showPhoto();
+        if (state === "pending") cut();
+        else if (state === "no") say("", false, true);
+      }
+    } catch (e) {}
+  });
+})();
+
+// ── Interruptor de tres posiciones: cada carnet conserva sus datos y su foto ──
+function elegirCarnet(n, alAbrir) {
+  n = ["1", "2", "3"].includes(String(n)) ? String(n) : "1";
+  const $ = id => document.getElementById(id), sw = $("cardSwitch");
+  sw.style.setProperty("--pos", n);
+  sw.querySelectorAll("button").forEach(b => { const on = b.dataset.card === n; b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1; });
+  ["1", "2", "3"].forEach(i => { $("carnet" + i).hidden = i !== n; });
+  $("topbarSub").textContent = n === "2" ? "CR80 · 2026 × 1276 px · 600 dpi" : "CR80 · 1013 × 638 px · 300 dpi";
+  $("keySlot" + n).append($("keyBox"), document.querySelector(".key-link"));
+  if (n === "1") scalePreview();
+  if (n === "3") carnet3.escala();
+  if (!alAbrir) try { localStorage.setItem("carnet_activo", n); } catch (e) {}
+}
+document.getElementById("cardSwitch").onclick = e => { const b = e.target.closest("button"); if (b) elegirCarnet(b.dataset.card); };
+document.getElementById("cardSwitch").onkeydown = e => {
+  const d = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
+  if (!d) return;
+  e.preventDefault();
+  const n = (+e.currentTarget.querySelector('[aria-checked="true"]').dataset.card - 1 + d + 3) % 3 + 1;
+  elegirCarnet(n); e.currentTarget.querySelector(`[data-card="${n}"]`).focus();
 };
 </script>
 <script>//---------------------------------------------------------------------
@@ -3703,7 +3880,7 @@ $('save').onclick=async()=>{
 draw();
 restaurar();
 // Abre en el último carnet usado
-try{if(localStorage.getItem('carnet_activo')==='2')document.getElementById('cardSwitch').click()}catch(e){}
+try{elegirCarnet(localStorage.getItem('carnet_activo'),true)}catch(e){}
 })();
 </script>
 </body>

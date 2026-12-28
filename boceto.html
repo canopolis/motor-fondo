@@ -3875,7 +3875,7 @@ function draw(){
   }
   else text('',P.x+P.w/2,P.y+P.h/2+16,48,P.w-60,{center:1,color:'#999'});
   x.strokeStyle='#111';x.lineWidth=6;x.strokeRect(P.x,P.y,P.w,P.h);
-  [['l1',nombre(v('dog'))],['l2',v('breed')],['l3',nombre(v('handler'))],['MICROCHIP','123456789012345'],['l4',v('type')]].forEach(([l,s],i)=>{
+  [['l1',nombre(v('dog'))],['l2',v('breed')],['MICROCHIP','123456789012345'],['l3',nombre(v('handler'))],['l4',v('type')]].forEach(([l,s],i)=>{
     const y=394+i*122;text(l==='MICROCHIP'?l:v(l),838,y,38,660,{bold:1});text(s,838,y+56,56,660,{bold:1})});
   qr(1568,410,364);
   text(v('qrlabel'),1750,866,54,364,{center:1,color:'#555'});

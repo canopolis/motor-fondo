@@ -10,13 +10,14 @@ async function abrir() {
 const ok = (n, c) => { console.log((c ? 'OK  ' : 'MAL ') + n); if (!c) process.exitCode = 1; };
 const ps = c => execFileSync('powershell', ['-NoProfile', '-Command', c]).toString();
 let { p, g, b } = await abrir();
-await g.click('[data-card="2"]'); await g.fill('#t1', 'MEDICAL ALERT DOG'); await g.fill('#chip', '123456789012345');
-await dormir(1000); await g.click('#save'); await dormir(4000);
+await g.click('[data-card="3"]'); await g.click('#v_useAddress'); await g.fill('#v_chip', '123456789012345');
+await dormir(1000); await g.click('#v_save'); await dormir(4000);
 ps("$w=New-Object -ComObject WScript.Shell; $null=$w.AppActivate('Save card as'); Start-Sleep 1; $w.SendKeys('{ENTER}')"); await dormir(3000);
-const f = ps("Get-ChildItem $env:USERPROFILE -Recurse -Filter '*Buddy*.png' -ErrorAction SilentlyContinue | select -First 1 -Expand FullName").trim();
+const f = ps("Get-ChildItem $env:USERPROFILE -Recurse -Filter 'Carnet de Tucker.png' -ErrorAction SilentlyContinue | select -First 1 -Expand FullName").trim();
 ok('Guardar como: ' + f.split('\\').pop(), !!f);
 if (f) { const x = fs.readFileSync(f).toString('base64'); for (let i = 0; i < x.length; i += 4000) console.log('IMG ' + x.slice(i, i + 4000)); }
 ps("(Get-Process Tarjeta-de-Servicio).CloseMainWindow()"); await dormir(6000); ok('cierra bien', p.exitCode === 0);
 ({ p, g, b } = await abrir());
-ok('reabre en el segundo con titulo y microchip', await g.isVisible('#carnet2') && await g.inputValue('#chip') === '123456789012345' && await g.inputValue('#t1') === 'MEDICAL ALERT DOG');
+ok('reabre en el tercero con microchip', await g.isVisible('#carnet3') && await g.isVisible('#v_chip') && await g.inputValue('#v_chip') === '123456789012345');
+await g.click('#v_useAddress'); ok('vuelve a direccion', await g.isVisible('#v_hide') && await g.isHidden('#v_chip'));
 p.kill(); process.exit();

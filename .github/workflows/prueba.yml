@@ -3,12 +3,12 @@ on: { push: { branches: [prueba-110] } }
 jobs:
   p:
     runs-on: windows-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
+    defaults: { run: { shell: bash } }
     steps:
       - uses: actions/checkout@v4
-      - shell: powershell
-        run: |
-          "Verdana: " + (Test-Path C:\Windows\Fonts\verdana.ttf)
-          $e="C:\Program Files\Google\Chrome\Application\chrome.exe"
-          Start-Process $e -Wait -ArgumentList '--headless=new','--disable-gpu','--hide-scrollbars','--window-size=1276,2026','--virtual-time-budget=8000',"--screenshot=$pwd\b.png","file:///$($pwd.Path.Replace('\','/'))/boceto.html"
-          $x=[Convert]::ToBase64String([IO.File]::ReadAllBytes("$pwd\b.png")); for($k=0;$k -lt $x.Length;$k+=4000){ "IMG " + $x.Substring($k,[Math]::Min(4000,$x.Length-$k)) }
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 8.0.x }
+      - run: dotnet publish exe/EditorTarjetas.csproj -c Release -o sale
+      - run: npm i --no-save playwright-core
+      - run: node prueba.mjs

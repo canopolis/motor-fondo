@@ -133,7 +133,7 @@
   .preview-sub { margin-top: 7px; font-size: 10px; color: #8a95a8; }
 
   /* ── Card canvas ── */
-  #cardRoot, #cardRoot3 {
+  #cardRoot {
     width: 1013px; height: 638px;
     position: relative; background: #fff;
     font-family: Arial, Helvetica, sans-serif;
@@ -183,7 +183,7 @@
     border-radius: 8px;
   }
 
-  #qrImg, #qrImg3 { position: absolute; display: block; }
+  #qrImg { position: absolute; display: block; }
   /* ── Interruptor de tres posiciones ── */
   .switch { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); width: 480px; max-width: 100%; padding-bottom: 28px; font-family: Verdana, sans-serif; }
   .switch::before { content: ""; position: absolute; left: calc(100% / 6 - 13px); right: calc(100% / 6 - 13px); bottom: 0; height: 26px; border-radius: 13px; background: radial-gradient(circle, #9db8f5 3px, transparent 3.5px) 0 0 / 26px 26px no-repeat, radial-gradient(circle, #9db8f5 3px, transparent 3.5px) 50% 0 / 26px 26px no-repeat, radial-gradient(circle, #9db8f5 3px, transparent 3.5px) 100% 0 / 26px 26px no-repeat, #1245CC; }
@@ -216,7 +216,28 @@
   #carnet2 #save:disabled { background: #b4bdcc; cursor: not-allowed; }
   #carnet2 p { color: #465666; font-size: 12px; line-height: 1.5; margin: 12px 0; }
   #carnet2 #msg { color: #b00020; }
-  @media (max-width: 850px) { #carnet2 { grid-template-columns: 1fr; } #carnet2 .view { position: static; order: -1; } .topbar { flex-wrap: wrap; } }
+  /* ── Carnet vertical ── */
+  #carnet3 { display: grid; grid-template-columns: 360px minmax(0, 460px); gap: 24px; color: #1c2733; font-size: 14px; }
+  #carnet3, #carnet3 * { font-family: Verdana, sans-serif; }
+  #carnet3 .datos { background: #fff; border: 1px solid #d3dce5; border-radius: 10px; padding: 18px; }
+  #carnet3 label { display: block; margin: 0 0 12px; font-size: 12px; color: #465666; }
+  #carnet3 label input, #carnet3 label select, #carnet3 textarea { display: block; width: 100%; margin-top: 4px; padding: 9px; border: 1px solid #b9c5d1; border-radius: 6px; font-size: 14px; background: #fff; color: #1c2733; }
+  #carnet3 textarea { resize: vertical; height: 76px; }
+  #carnet3 .marca { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+  #carnet3 .marca input { width: 18px; height: 18px; margin: 0; flex-shrink: 0; }
+  #carnet3 h2 { font-size: 14px; margin: 20px 0 10px; color: #0d4f9e; }
+  #carnet3 h2:first-child { margin-top: 0; }
+  #carnet3 .view { align-self: start; }
+  #carnet3 .lienzo { position: relative; }
+  #carnet3 canvas { width: 100%; display: block; border-radius: 14px; box-shadow: 0 4px 18px #0003; }
+  #carnet3 .cut-overlay { inset: auto; left: 51.4%; top: 23.2%; width: 48%; height: 40.5%; font-size: 14px; }
+  #carnet3 .cut-status, #carnet3 .cut-btn, #carnet3 .remove-btn { margin: 0 0 12px; }
+  #carnet3 #engineKey { width: 100%; padding: 7px 9px; border: 1px solid #c3cde0; border-radius: 5px; font-size: 12px; background: #fff; color: #1c2740; }
+  #v_save { margin-top: 18px; width: 100%; padding: 14px; border: 0; border-radius: 8px; background: #0d4f9e; color: #fff; font-size: 16px; cursor: pointer; }
+  #v_save:hover { background: #0a3f80; }
+  #v_save:disabled { background: #b4bdcc; cursor: not-allowed; }
+  #v_msg { color: #b00020; font-size: 12px; margin: 12px 0; }
+  @media (max-width: 850px) { #carnet3 { grid-template-columns: 1fr; } #carnet3 .view { order: -1; } #carnet2 { grid-template-columns: 1fr; } #carnet2 .view { position: static; order: -1; } .topbar { flex-wrap: wrap; } }
 </style>
 </head>
 <body>
@@ -226,7 +247,7 @@
   <div class="switch" id="cardSwitch" role="radiogroup" aria-label="Card">
     <button type="button" role="radio" data-card="1" aria-checked="true">Service Dog</button>
     <button type="button" role="radio" data-card="2" aria-checked="false" tabindex="-1">Certified Service Dog</button>
-    <button type="button" role="radio" data-card="3" aria-checked="false" tabindex="-1">Service Animal</button>
+    <button type="button" role="radio" data-card="3" aria-checked="false" tabindex="-1">Service Dog Vertical</button>
   </div>
   <div class="topbar-sub" id="topbarSub">CR80 · 1013 × 638 px · 300 dpi</div>
 </div>
@@ -414,8 +435,34 @@ PUBLIC PLACES.</textarea></label>
 <p>Arrastra la foto dentro del carnet para acomodarla. El PNG sale a tamaño de tarjeta estándar (85.6 × 54 mm) a 600 dpi.</p><p id="msg" role="alert"></p></div>
 </div>
 
-<!-- ── CARNET SERVICE ANIMAL: se arma abajo con el mismo diseño del primero ── -->
-<div class="layout" id="carnet3" hidden></div>
+<!-- ── CARNET VERTICAL (Psychiatric, Medical, Assistance, K9) ── -->
+<div id="carnet3" hidden>
+<div class="datos">
+<h2>Datos</h2>
+<label>Tipo de perro de servicio<select id="v_title"><option>Psychiatric Service Dog</option><option>Medical Service Dog</option><option>Assistance Service Dog</option><option>K9 Service Dog</option></select></label>
+<label>Nombre del animal<input id="v_animal" value="Tucker"></label>
+<label>Animal Registration Number<input id="v_id" value="1234567890"></label>
+<label class="marca"><input id="v_hide" type="checkbox" checked> Ocultar la dirección (ADDRESS WITHHELD FOR PRIVACY)</label>
+<label id="v_addressRow">Dirección (hasta 3 líneas)<textarea id="v_address" rows="3" placeholder="Apartment 100&#10;123 Main Street&#10;Any City, ST 12345"></textarea></label>
+<label>Teléfono<input id="v_phone" value="(555) 555-1212"></label>
+<label>Registered Handler<input id="v_handler" value="Amy Wright"></label>
+<h2>Foto</h2>
+<label>Cambiar foto<input id="v_photo" type="file" accept="image/*"></label>
+<button type="button" class="remove-btn" id="v_photoDel">✕ Quitar foto</button>
+<div class="cut-status" id="v_status" role="status"></div>
+<button type="button" class="cut-btn" id="v_cut">Quitar el fondo de la foto</button>
+<div id="keySlot3"></div>
+<h2>Código QR</h2>
+<label>Enlace o texto del QR<textarea id="v_qr" placeholder="https://">https://www.usaservicedogregistration.com</textarea></label>
+<h2>Logo</h2>
+<label>Cambiar logo<input id="v_logo" type="file" accept="image/*"></label>
+<button type="button" class="remove-btn" id="v_logoDel">✕ Quitar logo</button>
+</div>
+<div class="view"><div class="lienzo"><canvas id="v_c" width="1276" height="2026"></canvas><div class="cut-overlay" id="v_overlay"></div></div>
+<button id="v_save" type="button">Guardar PNG</button>
+<div class="toast" id="toast3" role="status"></div>
+<p id="v_msg" role="alert"></p></div>
+</div>
 
 <script>
 // ── Layout constants (all in card px) ──────────────────────────────────
@@ -933,13 +980,9 @@ function hostSave(name, png) {
   });
 }
 
-// Lo que cambia entre el carnet Service Dog y el Service Animal; el dibujo es el mismo
-const CARD1 = { title: "SERVICE DOG", end: "", photo: () => photoDataURL, logo: () => watermarkDataURL, busy: () => cutBusy };
-
-async function downloadPNG(card = CARD1) {
-  if (card.busy()) return;
-  const el = id => document.getElementById(id + card.end), g = id => el(id).value;
-  const btn = el("dlBtn");
+async function downloadPNG() {
+  if (cutBusy) return;
+  const btn = document.getElementById("dlBtn");
   btn.disabled = true;
   const fileName = pngName(g("f_animal"), g("f_name"));
 
@@ -949,7 +992,7 @@ async function downloadPNG(card = CARD1) {
     try {
       target = await showSaveFilePicker({ suggestedName: fileName, types: [{ description: "PNG", accept: { "image/png": [".png"] } }] });
     } catch (err) {
-      if (err.name === "AbortError") { btn.disabled = card.busy(); return; }
+      if (err.name === "AbortError") { btn.disabled = cutBusy; return; }
     }
   }
   btn.textContent = "⏳ Generating…";
@@ -964,7 +1007,7 @@ async function downloadPNG(card = CARD1) {
     ctx.fillRect(0, 0, CW, CH);
 
     // Watermark logo (drawn first, behind everything, at opacity 0.25)
-    if (card.logo()) {
+    if (watermarkDataURL) {
       await new Promise((res) => {
         const wmImg = new Image();
         wmImg.onload = () => {
@@ -972,7 +1015,7 @@ async function downloadPNG(card = CARD1) {
           const wmX = (CW - wmW) / 2;
           const wmY = (CH - wmH) / 2;
           ctx.save();
-          ctx.globalAlpha = parseFloat(el("wmOpacity").value);
+          ctx.globalAlpha = parseFloat(document.getElementById("wmOpacity").value);
           const ar = wmImg.width / wmImg.height;
           const boxAr = wmW / wmH;
           let dw, dh;
@@ -985,7 +1028,7 @@ async function downloadPNG(card = CARD1) {
           res();
         };
         wmImg.onerror = () => res();
-        wmImg.src = card.logo();
+        wmImg.src = watermarkDataURL;
       });
     }
 
@@ -995,7 +1038,7 @@ async function downloadPNG(card = CARD1) {
     ctx.fillStyle = "#fff";
     ctx.font = `bold italic ${Math.round(HH * 0.61)}px Arial`;
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText(card.title, CW / 2, HH / 2);
+    ctx.fillText("SERVICE DOG", CW / 2, HH / 2);
 
     // Footer
     ctx.fillStyle = BLUE;
@@ -1018,7 +1061,7 @@ async function downloadPNG(card = CARD1) {
       ["Name:", g("f_name")],
       ["Animal Name:", g("f_animal")],
       ["Breed:", g("f_breed")],
-      ["Disability:", el("f_disability").options[el("f_disability").selectedIndex].value],
+      ["Disability:", document.getElementById("f_disability").options[document.getElementById("f_disability").selectedIndex].value],
       ["ID Number:", g("f_id")],
     ];
     vals.forEach(([lbl, val], i) => {
@@ -1044,7 +1087,7 @@ async function downloadPNG(card = CARD1) {
     ctx.fillText(g("f_vlink"), V_CENTER, VERIFY_TOP + VFS2 * 1.35);
 
     // Photo - contain fit, no cropping, transparent bg respected
-    if (card.photo()) {
+    if (photoDataURL) {
       await new Promise((res, rej) => {
         const img = new Image();
         img.onload = () => {
@@ -1066,7 +1109,7 @@ async function downloadPNG(card = CARD1) {
           res();
         };
         img.onerror = rej;
-        img.src = card.photo();
+        img.src = photoDataURL;
       });
     }
 
@@ -1108,13 +1151,13 @@ async function downloadPNG(card = CARD1) {
       a.href = url;
       a.click();
     }
-    if (saved) showToast("✓ PNG saved — print-ready at 300 dpi", true, card.end);
+    if (saved) showToast("✓ PNG saved — print-ready at 300 dpi", true);
 
   } catch (err) {
-    showToast("Error: " + err.message, false, card.end);
+    showToast("Error: " + err.message, false);
   }
 
-  btn.disabled = card.busy();
+  btn.disabled = cutBusy;
   btn.textContent = "⬇ Save PNG";
 }
 
@@ -1262,27 +1305,86 @@ window.addEventListener("load", () => {
   render();
   updateQR();
 });
-window.addEventListener("resize", () => { if (!document.getElementById("carnet1").hidden) scalePreview(); if (!document.getElementById("carnet3").hidden) carnet3.escala(); });
+window.addEventListener("resize", () => { if (!document.getElementById("carnet1").hidden) scalePreview(); });
 
-// ── Carnet Service Animal: el mismo diseño del primero, con sus propios datos, foto, logo y guardado ──
+// ── Carnet vertical: datos, foto, logo y guardado propios. Iconos: Font Awesome Free, CC BY 4.0, fontawesome.com ──
 (() => {
-  // Se copia aquí, antes de restaurar el último trabajo del primero, así nace con los valores de fábrica
-  const root = document.getElementById("carnet3"), copy = document.getElementById("carnet1").cloneNode(true);
-  copy.querySelector("#keySlot1").replaceChildren();
-  copy.querySelectorAll("*").forEach(e => {
-    [...e.attributes].forEach(a => { if (a.name.startsWith("on")) e.removeAttribute(a.name); });
-    if (e.id) e.id = e.id === "keySlot1" ? "keySlot3" : e.id + "3";
-  });
-  root.append(...copy.children);
-  const $ = id => document.getElementById(id + "3"), val = id => $(id).value;
-  root.querySelector(".c-hdr span").textContent = "SERVICE ANIMAL";
+  const ICONS = {"utensils": [512, 512, "M63.9 14.4C63.1 6.2 56.2 0 48 0s-15.1 6.2-16 14.3L17.9 149.7c-1.3 6-1.9 12.1-1.9 18.2 0 45.9 35.1 83.6 80 87.7L96 480c0 17.7 14.3 32 32 32s32-14.3 32-32l0-224.4c44.9-4.1 80-41.8 80-87.7 0-6.1-.6-12.2-1.9-18.2L223.9 14.3C223.1 6.2 216.2 0 208 0s-15.1 6.2-15.9 14.4L178.5 149.9c-.6 5.7-5.4 10.1-11.1 10.1-5.8 0-10.6-4.4-11.2-10.2L143.9 14.6C143.2 6.3 136.3 0 128 0s-15.2 6.3-15.9 14.6L99.8 149.8c-.5 5.8-5.4 10.2-11.2 10.2-5.8 0-10.6-4.4-11.1-10.1L63.9 14.4zM448 0C432 0 320 32 320 176l0 112c0 35.3 28.7 64 64 64l32 0 0 128c0 17.7 14.3 32 32 32s32-14.3 32-32l0-448c0-17.7-14.3-32-32-32z"], "plane": [576, 512, "M520 200c30.9 0 56 25.1 56 56s-25.1 56-56 56l-127.3 0-159.2 173.6c-6.1 6.6-14.6 10.4-23.6 10.4l-43.7 0c-10.9 0-18.6-10.7-15.2-21.1l54.3-162.9-99.7 0-52.8 66c-3 3.8-7.6 6-12.5 6l-19.8 0c-10.4 0-18-9.8-15.5-19.9L32 256 5 147.9C2.4 137.8 10.1 128 20.5 128l19.8 0c4.9 0 9.5 2.2 12.5 6l52.8 66 99.7 0-54.3-162.9C147.6 26.7 155.3 16 166.2 16l43.7 0c9 0 17.5 3.8 23.6 10.4L392.7 200 520 200z"], "bed": [576, 512, "M32 32c17.7 0 32 14.3 32 32l0 224 224 0 0-128c0-17.7 14.3-32 32-32l160 0c53 0 96 43 96 96l0 224c0 17.7-14.3 32-32 32s-32-14.3-32-32l0-64-448 0 0 64c0 17.7-14.3 32-32 32S0 465.7 0 448L0 64C0 46.3 14.3 32 32 32zm80 160a64 64 0 1 1 128 0 64 64 0 1 1 -128 0z"], "train": [384, 512, "M0 96C0 43 43 0 96 0L288 0c53 0 96 43 96 96l0 256c0 40.1-24.6 74.5-59.5 88.8l53.9 63.7c8.6 10.1 7.3 25.3-2.8 33.8s-25.3 7.3-33.8-2.8l-74-87.5-151.3 0-74 87.5c-8.6 10.1-23.7 11.4-33.8 2.8s-11.4-23.7-2.8-33.8l53.9-63.7C24.6 426.5 0 392.1 0 352L0 96zm64 32l0 96c0 17.7 14.3 32 32 32l192 0c17.7 0 32-14.3 32-32l0-96c0-17.7-14.3-32-32-32L96 96c-17.7 0-32 14.3-32 32zM192 384a32 32 0 1 0 0-64 32 32 0 1 0 0 64z"], "ship": [640, 512, "M272 0c-26.5 0-48 21.5-48 48l0 16-16 0c-44.2 0-80 35.8-80 80l0 108.8-21.6 8.6c-14.8 5.9-22.5 22.4-17.4 37.5 10.4 31.3 26.8 59.3 47.7 83.1 20.1-9.2 41.7-13.9 63.3-14 33.1-.2 66.3 10.2 94.4 31.4l1.6 1.2 0-215-104 41.6 0-83.2c0-8.8 7.2-16 16-16l224 0c8.8 0 16 7.2 16 16l0 83.2-104-41.6 0 215 1.6-1.2c27.5-20.7 59.9-31.2 92.4-31.4 22.3-.1 44.6 4.5 65.3 14 20.9-23.7 37.3-51.8 47.7-83.1 5-15.2-2.6-31.6-17.4-37.5L512 252.8 512 144c0-44.2-35.8-80-80-80l-16 0 0-16c0-26.5-21.5-48-48-48L272 0zM403.4 476.1c21.3-16.1 49.9-16.1 71.2 0 19 14.4 41.9 28.2 67.2 33.3 26.5 5.4 54.3 .8 80.7-19.1 10.6-8 12.7-23 4.7-33.6s-23-12.7-33.6-4.7c-14.9 11.2-28.6 13.1-42.3 10.3-14.9-3-30.9-11.9-47.8-24.6-38.4-29-90.5-29-129 0-24 18.1-40.7 26.3-54.5 26.3s-30.5-8.2-54.5-26.3c-38.4-29-90.5-29-129 0-21.6 16.3-41.3 25.8-58.9 25.7-9.6-.1-19.9-3-31.2-11.5-10.6-8-25.6-5.9-33.6 4.7S7 482.3 17.6 490.3c19.1 14.4 39.4 21 59.8 21.1 33.9 .2 64.3-17.4 88.1-35.3 21.3-16.1 49.9-16.1 71.2 0 24.2 18.3 52.3 35.9 83.4 35.9s59.1-17.7 83.4-35.9z"], "city": [576, 512, "M320 0c-35.3 0-64 28.7-64 64l0 32-48 0 0-72c0-13.3-10.7-24-24-24s-24 10.7-24 24l0 72-64 0 0-72C96 10.7 85.3 0 72 0S48 10.7 48 24l0 74c-27.6 7.1-48 32.2-48 62L0 448c0 35.3 28.7 64 64 64l448 0c35.3 0 64-28.7 64-64l0-192c0-35.3-28.7-64-64-64l-64 0 0-128c0-35.3-28.7-64-64-64L320 0zm64 112l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16zm-16 80c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0zm16 112l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16zm112-16c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0zM256 304l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16zM240 192c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0zM128 304l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16zM112 192c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0z"]};
+  const $ = id => document.getElementById("v_" + id), val = id => $(id).value.trim(), c = $("c"), x = c.getContext("2d");
+  const W = 1276, H = 2026, RED = "#e63323", GRAY = "#666", LEFT = 32, COL = 600, BOX = { x: 656, y: 470, w: 612, h: 820 };
+  const TEXTS = ["title", "animal", "id", "address", "phone", "handler", "qr"];
+  const nombre = s => s.toLocaleLowerCase("es").replace(/(^|[\s\-'’.])(\p{L})/gu, (m, a, b) => a + b.toLocaleUpperCase("es"));
+  let photo = null, logo = null, state = "", turn = 0, busy = false, ready = false, timer = null; // photo y logo: imágenes ya cargadas
 
-  let photo = null, logo = null, state = "", turn = 0, busy = false, ready = false, timer = null, qrWait = null;
+  function text(s, X, Y, size, max, o = {}) {
+    x.save(); x.font = (o.bold ? "bold " : "") + size + "px Verdana, sans-serif"; x.fillStyle = o.color || "#111";
+    let w = x.measureText(s).width, k = w > max ? max / w : 1;
+    if (o.name && k < 0.75) { x.font = "bold " + size * k / 0.75 + "px Verdana, sans-serif"; w = x.measureText(s).width; k = max / w; } // nombre muy largo: letra más pequeña en vez de aplastada
+    x.translate(X - (o.center ? w * k / 2 : 0), Y); x.scale(k, 1); x.fillText(s, 0, 0); x.restore();
+  }
+  function contain(img, bx, by, bw, bh, bottom) {
+    const k = Math.min(bw / img.naturalWidth, bh / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k;
+    x.imageSmoothingQuality = "high";
+    x.drawImage(img, bx + (bw - w) / 2, by + (bh - h) / (bottom ? 1 : 2), w, h);
+  }
+  function qr() {
+    $("msg").textContent = "";
+    const s = val("qr");
+    if (!s) return;
+    try {
+      qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
+      const q = qrcode(0, "H"); q.addData(s); q.make();
+      const n = q.getModuleCount(), m = Math.floor(400 / n), o = Math.floor((400 - m * n) / 2);
+      x.fillStyle = "#000";
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (q.isDark(i, j)) x.fillRect(32 + j * m, 1586 + o + i * m, m, m);
+    } catch (e) { $("msg").textContent = "El texto del QR es demasiado largo. Acórtalo."; }
+  }
+  // final: sin los avisos de "falta la foto" o "falta el logo", que solo salen en la pantalla
+  function draw(final) {
+    const mid = { center: 1 }, white = { bold: 1, center: 1, color: "#fff" };
+    x.fillStyle = "#fff"; x.fillRect(0, 0, W, H);
+    x.fillStyle = RED; x.fillRect(0, 0, W, 106); x.fillRect(0, 1482, W, 84);
+    text("SERVICE DOG ACCESS PROTECTED BY THE ADA", 638, 73, 54, 1190, white);
+    text($("title").value.toUpperCase(), 638, 266, 124, 1212, { bold: 1, center: 1, color: RED });
+    text("Under the ADA, service dogs are generally", 638, 350, 54, 1200, mid);
+    text("allowed in all areas open to the public.", 638, 422, 54, 1200, mid);
+    if (photo) contain(photo, BOX.x, BOX.y, BOX.w, BOX.h, true);
+    else if (!final) text("ANIMAL PHOTO", BOX.x + BOX.w / 2, BOX.y + BOX.h / 2, 48, BOX.w, { bold: 1, center: 1, color: "#999" });
+    text("Animal's Name:", LEFT, 522, 48, COL, { color: GRAY });
+    text(nombre(val("animal")), LEFT, 612, 84, COL, { bold: 1, name: 1 });
+    text("ANIMAL REGISTRATION", LEFT, 696, 50, COL, { color: GRAY });
+    text("NUMBER:", LEFT, 758, 50, COL, { color: GRAY });
+    text(val("id"), LEFT, 856, 88, COL, { bold: 1, color: RED });
+    if ($("hide").checked) {
+      text("ADDRESS WITHHELD", LEFT, 948, 58, COL, { bold: 1 });
+      text("FOR PRIVACY", LEFT, 1020, 58, COL, { bold: 1 });
+    } else {
+      const l = $("address").value.split("\n").map(s => s.trim()).filter(Boolean).slice(0, 3), three = l.length > 2;
+      l.forEach((s, i) => text(s, LEFT, (three ? 922 : 948) + i * (three ? 58 : 72), three ? 46 : 54, COL));
+    }
+    text("Telephone: " + val("phone"), LEFT, 1098, 48, COL);
+    text("Registered Handler:", LEFT, 1184, 48, COL, { color: GRAY });
+    text(nombre(val("handler")), LEFT, 1274, 84, COL, { bold: 1, name: 1 });
+    text("Do not separate service animal from the", 638, 1366, 52, 1200, mid);
+    text("Handler. They are to be transported together.", 638, 1438, 52, 1200, mid);
+    text("SCAN QR CODE BELOW TO VERIFY REGISTRATION", 638, 1541, 48, 1190, white);
+    qr();
+    [["utensils", 555, 1665], ["plane", 725, 1665], ["bed", 555, 1795], ["train", 725, 1795], ["ship", 555, 1925], ["city", 725, 1925]].forEach(([n, cx, cy]) => {
+      const [w, h, d] = ICONS[n], s = Math.min(104 / h, 130 / w);
+      x.save(); x.translate(cx - w * s / 2, cy - h * s / 2); x.scale(s, s); x.fillStyle = "#111"; x.fill(new Path2D(d)); x.restore();
+    });
+    if (logo) contain(logo, 842, 1595, 400, 400);
+    else if (!final) {
+      x.save(); x.strokeStyle = "#999"; x.lineWidth = 5; x.setLineDash([20, 14]); x.beginPath(); x.arc(1042, 1795, 190, 0, 7); x.stroke(); x.restore();
+      text("YOUR LOGO", 1042, 1812, 48, 320, { bold: 1, center: 1, color: "#999" });
+    }
+  }
+  function show() { $("addressRow").hidden = $("hide").checked; $("photoDel").hidden = !photo; $("logoDel").hidden = !logo; draw(); }
 
   // Los textos van en localStorage y las imágenes en IndexedDB, para no quitarle espacio a los otros dos carnets
-  const KEY = "carnet3_textos";
+  const KEY = "carnet_vertical_textos";
   const store = (mode, run) => new Promise((ok, no) => {
-    const o = indexedDB.open("carnet3", 1);
+    const o = indexedDB.open("carnet_vertical", 1);
     o.onupgradeneeded = () => o.result.createObjectStore("imagenes");
     o.onerror = () => no(o.error);
     o.onsuccess = () => {
@@ -1293,131 +1395,105 @@ window.addEventListener("resize", () => { if (!document.getElementById("carnet1"
   });
   const keep = async (name, data) => {
     try { await store("readwrite", s => data ? s.put(data, name) : s.delete(name)); }
-    catch (e) { showToast("Autosave: the " + (name === "photo" ? "dog photo" : "watermark logo") + " was NOT saved. Text fields were saved.", false, "3"); }
+    catch (e) { $("msg").textContent = (name === "photo" ? "La foto" : "El logo") + " no se pudo guardar para la próxima vez. Los textos sí se guardaron."; }
   };
-  const keepPhoto = () => keep("photo", photo && { url: photo, state });
+  const keepPhoto = () => keep("photo", photo && { url: photo.src, state });
   function guardar() {
     clearTimeout(timer);
     if (!ready) return;
-    try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(SAVE_FIELDS.map(id => [id, val(id)])))); }
-    catch (e) { showToast("Autosave failed: the browser did not allow saving.", false, "3"); }
-  }
-  const later = () => { clearTimeout(timer); timer = setTimeout(guardar, 500); };
-
-  function draw() {
-    [["val_name", "f_name"], ["val_animal", "f_animal"], ["val_disability", "f_disability"], ["val_id", "f_id"]].forEach(([a, b]) => { $(a).textContent = val(b); });
-    const br = breedLayout(val("f_breed"));
-    $("val_breed").textContent = br.lines.join("\n");
-    $("val_breed").style.cssText += `;white-space:pre;overflow:visible;flex-shrink:0;font-size:${br.size}px;line-height:${br.lines.length > 1 ? BREED_LH + "px" : "normal"};transform-origin:0 50%;transform:${br.sx < 1 ? `scaleX(${br.sx})` : "none"}`;
-    $("verifyDiv").replaceChildren(val("f_vline"), document.createElement("br"), val("f_vlink"));
-    $("watermarkLogo").style.opacity = val("wmOpacity");
-  }
-  function drawQR() {
-    QRCode.toDataURL(val("f_qr") || " ", { width: 400, margin: 2, errorCorrectionLevel: "H", color: { dark: "#000000", light: "#ffffff" } },
-      (err, url) => { if (!err) $("qrImg").src = url; });
-  }
-  function escala() {
-    const outer = $("previewOuter"), inner = $("previewInner"), w = Math.min(outer.parentElement.offsetWidth - 10, 720);
-    outer.style.width = w + "px"; outer.style.height = Math.round(CH * w / CW) + "px";
-    inner.style.width = CW + "px"; inner.style.height = CH + "px"; inner.style.transform = `scale(${w / CW})`;
-    $("previewSub").textContent = `Scaled preview · actual output ${CW}×${CH}px at 300dpi`;
+    const t = { hide: $("hide").checked };
+    TEXTS.forEach(id => { t[id] = $(id).value; });
+    try { localStorage.setItem(KEY, JSON.stringify(t)); } catch (e) { $("msg").textContent = "No se pudo guardar el último trabajo."; }
   }
 
   // ── Foto ──
-  function say(text, isError, offerButton) {
-    $("cutStatus").textContent = text;
-    $("cutStatus").className = "cut-status" + (isError ? " err" : "");
-    $("cutStatus").style.display = text ? "block" : "none";
-    $("cutBtn").style.display = offerButton ? "block" : "none";
+  function say(t, isError, button) {
+    $("status").textContent = t; $("status").className = "cut-status" + (isError ? " err" : "");
+    $("status").style.display = t ? "block" : "none"; $("cut").style.display = button ? "block" : "none";
   }
-  function stop() { turn++; busy = false; $("cutOverlay").style.display = "none"; $("dlBtn").disabled = false; }
-  function showPhoto() {
-    let img = $("photoBox").querySelector("img");
-    if (!photo) { if (img) img.remove(); }
-    else {
-      if (!img) { img = document.createElement("img"); $("photoBox").appendChild(img); }
-      img.src = photo; $("thumbImg").src = photo;
-    }
-    $("photoPlaceholder").style.display = photo ? "none" : "";
-    $("thumbRow").style.display = photo ? "flex" : "none";
-    $("uploadLabelText").textContent = photo ? "📷 Change Photo" : "📷 Upload Dog Photo";
-  }
+  function stop() { turn++; busy = false; $("overlay").style.display = "none"; $("save").disabled = false; }
   async function cut() {
     if (!photo) return;
     stop();
     const mine = turn, alive = () => mine === turn, t0 = Date.now();
     state = "pending"; busy = true; keepPhoto();
-    $("dlBtn").disabled = true; $("cutOverlay").style.display = "flex";
+    $("save").disabled = true; $("overlay").style.display = "flex";
     const tick = () => {
       if (!alive()) return;
       const s = Math.round((Date.now() - t0) / 1000), t = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
-      $("cutOverlay").textContent = "Removing background…\n" + t;
-      say("Removing background… " + t + ". Keep this page open.");
+      $("overlay").textContent = "Quitando el fondo…\n" + t;
+      say("Quitando el fondo… " + t + ". No cierres esta página.");
     };
     tick();
     const clock = setInterval(tick, 1000);
     try {
-      const res = await engineCut(photo, alive);
+      const res = await engineCut(photo.src, alive);
       if (!res || !alive()) return;
-      if (res.url) { photo = res.url; showPhoto(); }
-      state = "done"; keepPhoto();
-      say(res.already ? "✓ This photo already has no background." : "✓ Background removed.");
+      if (res.url) { const n = await loadImg(res.url); if (!alive()) return; photo = n; }
+      state = "done"; keepPhoto(); show();
+      say(res.already ? "✓ Esta foto ya no tiene fondo." : "✓ Fondo quitado.");
     } catch (e) {
       if (alive()) {
-        state = "no"; keepPhoto();
-        say(e.message, true, true);
+        state = "no"; keepPhoto(); say(carnet2.falla(e), true, true);
         if (e.st === 401 || (!e.sent && (e.st === 403 || e.st === 404))) toggleKeyBox(true);
       }
-    } finally {
-      clearInterval(clock);
-      if (alive()) stop();
-    }
+    } finally { clearInterval(clock); if (alive()) stop(); }
   }
-  const read = (e, done) => {
-    const f = e.target.files[0];
-    if (!f) return;
-    const r = new FileReader();
-    r.onload = () => done(r.result);
-    r.readAsDataURL(f);
+  const pick = (id, done) => {
+    $(id).onclick = e => { e.target.value = ""; };
+    $(id).onchange = e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => loadImg(r.result).then(done, () => { $("msg").textContent = "No se pudo abrir esa imagen. Usa JPG o PNG."; });
+      r.readAsDataURL(f);
+    };
   };
-  $("photoInput").onclick = $("logoInput").onclick = e => { e.target.value = ""; };
-  $("photoInput").onchange = e => read(e, url => { photo = url; showPhoto(); cut(); });
-  $("cutBtn").onclick = cut;
-  $("thumbRow").querySelector("button").onclick = () => { stop(); photo = null; state = ""; say(""); showPhoto(); keepPhoto(); };
+  pick("photo", img => { photo = img; show(); cut(); });
+  pick("logo", img => { logo = img; show(); keep("logo", img.src); });
+  $("cut").onclick = cut;
+  $("photoDel").onclick = () => { stop(); photo = null; state = ""; say(""); show(); keepPhoto(); };
+  $("logoDel").onclick = () => { logo = null; show(); keep("logo", null); };
+  [...TEXTS, "hide"].forEach(id => $(id).addEventListener("input", () => { show(); clearTimeout(timer); timer = setTimeout(guardar, 500); }));
 
-  // ── Logo ──
-  function showLogo() {
-    if (logo) { $("watermarkLogo").src = logo; $("logoThumbImg").src = logo; }
-    $("watermarkLogo").style.display = logo ? "" : "none";
-    $("logoThumbRow").style.display = logo ? "flex" : "none";
-    $("logoUploadLabelText").textContent = logo ? "🔰 Change Watermark Logo" : "🔰 Upload Watermark Logo";
-  }
-  $("logoInput").onchange = e => read(e, url => { logo = url; showLogo(); keep("logo", logo); });
-  $("logoThumbRow").querySelector("button").onclick = () => { logo = null; showLogo(); keep("logo", null); };
+  // ── Guardar PNG a 600 dpi ──
+  function crc(b) { let r = -1; for (const n of b) { r ^= n; for (let k = 0; k < 8; k++) r = r & 1 ? r >>> 1 ^ 0xEDB88320 : r >>> 1; } return (r ^ -1) >>> 0; }
+  $("save").onclick = async () => {
+    const file = "Carnet de " + (nombre(val("animal")).replace(/[\\/:*?"<>|\x00-\x1f]/g, " ").replace(/\s+/g, " ").trim() || "Perro") + ".png";
+    $("save").disabled = true; $("msg").textContent = "";
+    try {
+      let target = null, saved = true;
+      if (!HOST && window.showSaveFilePicker) try { target = await showSaveFilePicker({ suggestedName: file, types: [{ description: "PNG", accept: { "image/png": [".png"] } }] }); } catch (e) { if (e.name === "AbortError") return; }
+      draw(true);
+      const wait = new Promise(k => c.toBlob(k, "image/png"));
+      draw();
+      const u = new Uint8Array(await (await wait).arrayBuffer()), p = new Uint8Array(21), d = new DataView(p.buffer);
+      d.setUint32(0, 9); p.set([112, 72, 89, 115], 4); d.setUint32(8, 23622); d.setUint32(12, 23622); p[16] = 1; d.setUint32(17, crc(p.subarray(4, 17)));
+      const f = new Blob([u.slice(0, 33), p, u.slice(33)], { type: "image/png" });
+      if (HOST) { const q = await hostSave(file, toB64(new Uint8Array(await f.arrayBuffer()))); if (q.error) throw new Error(q.error); saved = q.saved; }
+      else if (target) { const w = await target.createWritable(); await w.write(f); await w.close(); }
+      else { const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = file; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+      if (saved) showToast("✓ PNG guardado", true, "3");
+    } catch (e) { $("msg").textContent = "No se pudo guardar: " + e.message; }
+    finally { $("save").disabled = busy; }
+  };
 
-  SAVE_FIELDS.forEach(id => $(id).addEventListener("input", () => {
-    draw(); later();
-    if (id === "f_qr") { clearTimeout(qrWait); qrWait = setTimeout(drawQR, 400); }
-  }));
-  $("dlBtn").onclick = () => downloadPNG({ title: "SERVICE ANIMAL", end: "3", photo: () => photo, logo: () => logo, busy: () => busy });
-
-  window.carnet3 = { guardar, escala, ocupado: () => busy, reintentar() { if (!busy && photo && state === "no") cut(); } };
+  window.carnet3 = { guardar, ocupado: () => busy, reintentar() { if (!busy && photo && state === "no") cut(); } };
 
   window.addEventListener("load", async () => {
     try {
       const t = JSON.parse(localStorage.getItem(KEY));
-      if (t) SAVE_FIELDS.forEach(id => { if (t[id] !== undefined) $(id).value = t[id]; });
+      if (t) { TEXTS.forEach(id => { if (t[id] !== undefined) $(id).value = t[id]; }); $("hide").checked = t.hide !== false; }
     } catch (e) {}
-    ready = true;
-    draw(); drawQR();
+    ready = true; show();
     try {
       const [p, l] = await Promise.all(["photo", "logo"].map(n => store("readonly", s => s.get(n))));
-      if (l && !logo) { logo = l; showLogo(); }
+      if (l && !logo) logo = await loadImg(l);
       if (p && !photo) {
-        photo = p.url; state = p.state; showPhoto();
-        if (state === "pending") cut();
-        else if (state === "no") say("", false, true);
+        const n = await loadImg(p.url);
+        if (!photo) { photo = n; state = p.state; if (state === "pending") cut(); else if (state === "no") say("", false, true); }
       }
+      show();
     } catch (e) {}
   });
 })();
@@ -1429,10 +1505,9 @@ function elegirCarnet(n, alAbrir) {
   sw.style.setProperty("--pos", n);
   sw.querySelectorAll("button").forEach(b => { const on = b.dataset.card === n; b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1; });
   ["1", "2", "3"].forEach(i => { $("carnet" + i).hidden = i !== n; });
-  $("topbarSub").textContent = n === "2" ? "CR80 · 2026 × 1276 px · 600 dpi" : "CR80 · 1013 × 638 px · 300 dpi";
+  $("topbarSub").textContent = n === "3" ? "CR80 vertical · 1276 × 2026 px · 600 dpi" : n === "2" ? "CR80 · 2026 × 1276 px · 600 dpi" : "CR80 · 1013 × 638 px · 300 dpi";
   $("keySlot" + n).append($("keyBox"), document.querySelector(".key-link"));
   if (n === "1") scalePreview();
-  if (n === "3") carnet3.escala();
   if (!alAbrir) try { localStorage.setItem("carnet_activo", n); } catch (e) {}
 }
 document.getElementById("cardSwitch").onclick = e => { const b = e.target.closest("button"); if (b) elegirCarnet(b.dataset.card); };
@@ -3809,7 +3884,7 @@ function draw(){
   v('foot').split('\n').slice(0,3).forEach((s,i,a)=>text(s,100,(a.length>2?1140:1172)+i*52,40,1120,{bold:1,color:'#0d4f9e'}));
   ['city','plane','train','bed','anchor','utensils'].forEach((n,i)=>icon(n,1322+i*124,1182,84,'#111'));
 }
-document.querySelectorAll('form input:not([type=file]),textarea').forEach(e=>e.addEventListener('input',()=>{draw();luego()}));
+document.querySelectorAll('#carnet2 form input:not([type=file]),#carnet2 textarea').forEach(e=>e.addEventListener('input',()=>{draw();luego()}));
 $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
   r.onload=()=>{const n=new Image();n.onload=()=>{poner(n,false);quitar()};n.onerror=()=>{$('msg').textContent='No se pudo abrir esa foto. Usa JPG o PNG.'};n.src=r.result};r.readAsDataURL(f)};
 let drag=null;
@@ -3860,7 +3935,7 @@ async function quitar(){
   finally{clearInterval(reloj);if(vivo()){ocupado=false;guardar();$('save').disabled=false;$('cutOverlay2').style.display='none'}}
 }
 $('cutBtn2').onclick=quitar;
-window.carnet2={guardar,ocupado:()=>ocupado,reintentar(){if(!ocupado&&!cut)quitar()}};
+window.carnet2={falla,guardar,ocupado:()=>ocupado,reintentar(){if(!ocupado&&!cut)quitar()}};
 $('save').onclick=async()=>{
   const nombrePng='Carnet '+(nombre(v('dog')).replace(/[^\p{L}\d ._-]/gu,'').trim()||'perro')+'.png';
   $('save').disabled=true;$('msg').textContent='';

@@ -421,7 +421,7 @@
 <label>Enlace o texto del QR<textarea id="qr" placeholder="https://">http://www.ada.gov/service_animals_2010.htm</textarea></label>
 <label>Texto debajo del QR<input id="qrlabel" value="INFOSCAN"></label>
 <h2>Textos fijos</h2>
-<label>Título<input id="t1" readonly value="CERTIFIED SERVICE ANIMAL"></label>
+<label>Título<input id="t1" value="CERTIFIED SERVICE ANIMAL"></label>
 <label>Rótulo 1<input id="l1" readonly value="NAME"></label>
 <label>Rótulo 2<input id="l2" readonly value="BREED"></label>
 <label>Rótulo 3<input id="l3" readonly value="HANDLER NAME"></label>
@@ -3896,7 +3896,7 @@ c.onpointerup=c.onpointercancel=()=>{drag=null;luego()};
 c.addEventListener('touchstart',e=>{const t=e.touches[0];if(inside(pos(t)))e.preventDefault()},{passive:false});
 function crc(b){let r=-1;for(const n of b){r^=n;for(let k=0;k<8;k++)r=r&1?r>>>1^0xEDB88320:r>>>1}return(r^-1)>>>0}
 // Autoguardado: textos y foto van aparte, para que una foto grande nunca impida guardar los textos
-const GT='carnet2_textos',GF='carnet2_foto',CAMPOS=['dog','breed','handler','type','qr','qrlabel'];
+const GT='carnet2_textos',GF='carnet2_foto',CAMPOS=['t1','dog','breed','handler','type','qr','qrlabel'];
 let listo=false,reloj2=0;
 function guardar(){clearTimeout(reloj2);if(!listo)return;
   try{const t={zoom:v('zoom'),ox,oy,cut,ocupado};CAMPOS.forEach(i=>t[i]=v(i));localStorage.setItem(GT,JSON.stringify(t))}

@@ -11,6 +11,6 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: 8.0.x }
       - run: dotnet publish exe/EditorTarjetas.csproj -c Release -o sale
-      - run: npm i --no-save playwright-core && curl -sfL -o perro.jpg https://raw.githubusercontent.com/pytorch/hub/master/images/dog.jpg && ls -la perro.jpg
+      - run: npm i --no-save playwright-core && curl -sfL --retry 6 --retry-all-errors --retry-delay 5 -o perro.jpg https://raw.githubusercontent.com/pytorch/hub/master/images/dog.jpg && ls -la perro.jpg
       - run: node prueba.mjs
         env: { LLAVE: "${{ github.token }}" }

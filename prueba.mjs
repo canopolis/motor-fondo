@@ -15,7 +15,7 @@ await g.fill('#v_handler', 'MARIA DE LOS ANGELES PEREZ'); await g.fill('#v_anima
 await g.click('#keySlot3 .key-link'); await g.fill('#engineKey', process.env.LLAVE); await g.click('#keySave');
 await g.waitForFunction(() => document.getElementById('toast3').style.display === 'block'); console.log(await g.innerText('#toast3'));
 await g.setInputFiles('#v_photo', 'perro.jpg');
-await g.waitForFunction(() => /^✓|err/.test(document.getElementById('v_status').textContent + document.getElementById('v_status').className), null, { timeout: 900000 });
+await g.waitForFunction(() => /^✓| err$/.test(document.getElementById('v_status').textContent + document.getElementById('v_status').className), null, { timeout: 900000 });
 const st = await g.innerText('#v_status'); ok('motor real: ' + st, st.startsWith('✓ Fondo quitado'));
 await dormir(1000); await g.click('#v_save'); await dormir(4000);
 ps("$w=New-Object -ComObject WScript.Shell; $null=$w.AppActivate('Save card as'); Start-Sleep 1; $w.SendKeys('{ENTER}')"); await dormir(3000);

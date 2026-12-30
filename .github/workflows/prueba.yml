@@ -1,0 +1,20 @@
+name: prueba
+on: { push: { branches: [prueba-170] } }
+permissions: { contents: read }
+jobs:
+  w:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 8.0.x }
+      - run: dotnet publish exe/EditorTarjetas.csproj -c Release -o sale
+      - run: pip install -q playwright zxing-cpp pillow
+      - run: |
+          export WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222
+          ./sale/Tarjeta-de-Servicio.exe &
+          sleep 25; python prueba.py
+      - uses: actions/upload-artifact@v4
+        with: { name: prueba, path: "*.png", retention-days: 1 }

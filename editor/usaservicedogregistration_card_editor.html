@@ -1630,33 +1630,28 @@ window.carnet5 = (() => {
     }
     return "";
   }
-  // Busca al animal en la foto sin fondo: dónde está y qué ancho ocupa su cabeza (la parte de arriba)
+  // Zona de la foto que ocupa el animal, sin el vacío que deja el fondo quitado
   const vistas = new WeakMap();
   function animal(img) {
     if (vistas.has(img)) return vistas.get(img);
-    const e = Math.min(1, 300 / Math.max(img.naturalWidth, img.naturalHeight)), w = Math.max(1, Math.round(img.naturalWidth * e)), h = Math.max(1, Math.round(img.naturalHeight * e));
+    const W = img.naturalWidth, H = img.naturalHeight, e = Math.min(1, 600 / Math.max(W, H)), w = Math.max(1, Math.round(W * e)), h = Math.max(1, Math.round(H * e));
     const c = document.createElement("canvas"); c.width = w; c.height = h;
     const g = c.getContext("2d"); g.drawImage(img, 0, 0, w, h);
-    const d = g.getImageData(0, 0, w, h).data, lleno = (i, j) => d[(j * w + i) * 4 + 3] > 60;
-    const rango = (n, m, f, min) => { let a = -1, b = -1; for (let i = 0; i < n; i++) { let t = 0; for (let j = 0; j < m; j++) if (f(i, j)) t++; if (t > min) { if (a < 0) a = i; b = i + 1; } } return a < 0 ? null : [a, b]; };
-    let r = null;
-    const Y = rango(h, w, (j, i) => lleno(i, j), w * .02), X = rango(w, h, lleno, h * .02);
-    if (X && Y && d.some((v, i) => i % 4 === 3 && v < 10)) {
-      const alto = Math.max(1, Math.round((Y[1] - Y[0]) * .45)), C = rango(w, alto, (i, j) => lleno(i, Y[0] + j), alto * .06) || X;
-      r = { x: X[0] / e, y: Y[0] / e, w: (X[1] - X[0]) / e, h: (Y[1] - Y[0]) / e, cx: (C[0] + C[1]) / 2 / e, cw: (C[1] - C[0]) / e };
+    const d = g.getImageData(0, 0, w, h).data;
+    let x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (d[(j * w + i) * 4 + 3] > 20) { x0 = Math.min(x0, i); x1 = Math.max(x1, i); y0 = Math.min(y0, j); y1 = Math.max(y1, j); }
+    let r = { x: 0, y: 0, w: W, h: H };
+    if (x1 >= 0) { // un punto de más por cada lado, para no perder nada al reducir
+      const X = Math.max(0, (x0 - 1) / e), Y = Math.max(0, (y0 - 1) / e);
+      r = { x: X, y: Y, w: Math.min(W, (x1 + 2) / e) - X, h: Math.min(H, (y1 + 2) / e) - Y };
     }
     vistas.set(img, r); return r;
   }
-  // Llena el marco. Sin fondo: el animal lo más grande posible, sin cortarle la cabeza y apoyado abajo
+  // El animal completo y lo más grande que quepa, sin cortar ningún borde; apoyado abajo
   function encuadrar(x, img, bx, by, bw, bh) {
-    const a = animal(img), W = img.naturalWidth, H = img.naturalHeight;
-    let k, X, Y;
-    if (a) {
-      k = Math.max(Math.min(bw / a.w, bh / a.h), Math.min(bh * .96 / a.h, bw / a.cw));
-      const w = a.w * k, izq = w > bw ? Math.min(0, Math.max(bw - w, bw / 2 - (a.cx - a.x) * k)) : (bw - w) / 2;
-      X = bx + izq - a.x * k; Y = by + bh - (a.y + a.h) * k;
-    } else { k = Math.max(bw / W, bh / H); X = bx + (bw - W * k) / 2; Y = by + (bh - H * k) / 2; }
-    x.save(); x.beginPath(); x.rect(bx, by, bw, bh); x.clip(); x.imageSmoothingQuality = "high"; x.drawImage(img, X, Y, W * k, H * k); x.restore();
+    const a = animal(img), k = Math.min(bw / a.w, bh / a.h), w = a.w * k, h = a.h * k;
+    x.imageSmoothingQuality = "high";
+    x.drawImage(img, a.x, a.y, a.w, a.h, bx + (bw - w) / 2, by + bh - h, w, h);
   }
   return carnetPropio({
     n: "5", pre: "s_", KEY: "carnet_azul_textos", DB: "carnet_azul",
@@ -1677,7 +1672,7 @@ window.carnet5 = (() => {
       text(val("id"), L, 1030, 76, COL, { ...mid, color: "#b3432b" });
       text("Handler:", L, 1138, 60, COL, mid);
       text(nombre(val("handler")), L, 1256, 96, COL, name);
-      if (photo) encuadrar(x, photo, 798, 603, 430, 684);
+      if (photo) encuadrar(x, photo, 804, 612, 418, 675);
       else if (!final) text("ANIMAL PHOTO", 1013, 960, 44, 390, hint);
       x.strokeStyle = NAVY; x.lineWidth = 6; x.strokeRect(795, 600, 436, 690);
       text("In case of accident do not remove", 638, 1382, 50, 1180, mid);

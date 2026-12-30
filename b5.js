@@ -19,7 +19,7 @@ const L={bold:1,italic:1};text('Dog Name:',514,656,58,730,L);text('Buddy Smith',
 P(I.airplane,30-3.9*8.8,1108-3.4*8.8,8.8);
 (()=>{x.fillStyle='#0b0b0b';const X=258,Y=1106;ci(X+42,Y+6,7);ci(X+62,Y+6,7);rr(X,Y+14,104,116,20);x.beginPath();x.moveTo(X+18,Y+130);x.lineTo(X+38,Y+130);x.lineTo(X+18,Y+164);x.lineTo(X-6,Y+164);x.fill();x.beginPath();x.moveTo(X+66,Y+130);x.lineTo(X+86,Y+130);x.lineTo(X+110,Y+164);x.lineTo(X+86,Y+164);x.fill();x.fillStyle='#fff';rr(X+36,Y+22,32,9,2);rr(X+15,Y+40,74,36,7);ci(X+22,Y+107,11);ci(X+82,Y+107,11);})();
 P(I.silverware,436-2.7*9.2,1108-3.1*9.2,9.2);
-(()=>{const X=726,Y=1192;x.fillStyle='#0b0b0b';ci(X,Y,77);x.save();x.lineWidth=19;x.lineCap='round';x.beginPath();x.moveTo(X+66,Y-14);x.quadraticCurveTo(X+44,Y-68,X+92,Y-72);x.stroke();x.restore();x.fillStyle='#fff';[[0,-43],[0,43],[-43,0],[43,0]].forEach(([a,b])=>ci(X+a,Y+b,18));ci(X,Y,10);})();
+(()=>{const X=726,Y=1192;x.fillStyle='#0b0b0b';ci(X,Y,77);x.save();x.lineWidth=17;x.lineCap='round';x.beginPath();x.moveTo(X+62,Y-34);x.quadraticCurveTo(X+62,Y-70,X+94,Y-73);x.stroke();x.restore();x.fillStyle='#fff';[[0,-43],[0,43],[-43,0],[43,0]].forEach(([a,b])=>ci(X+a,Y+b,18));ci(X,Y,10);})();
 P(I.cad,846,1100,176/512);
 (()=>{const X=1066,Y=1106;x.save();x.strokeStyle='#0b0b0b';x.fillStyle='#0b0b0b';x.lineWidth=12;x.strokeRect(X+6,Y+38,50,122);x.strokeRect(X+118,Y+38,50,122);x.fillStyle='#fff';x.fillRect(X+50,Y+6,74,154);x.strokeRect(X+50,Y+6,74,154);x.fillStyle='#0b0b0b';[34,62,90].forEach(b=>x.fillRect(X+68,Y+b,38,11));[62,90,118].forEach(b=>{x.fillRect(X+22,Y+b,12,12);x.fillRect(X+140,Y+b,12,12);});x.strokeRect(X+74,Y+124,26,36);x.restore();})();
 text('ID #1234567',1236,1406,116,1200,{...L,right:1});

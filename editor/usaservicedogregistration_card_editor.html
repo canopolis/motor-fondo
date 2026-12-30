@@ -1647,11 +1647,16 @@ window.carnet5 = (() => {
     }
     vistas.set(img, r); return r;
   }
-  // El animal completo y lo más grande que quepa, sin cortar ningún borde; apoyado abajo
+  // El marco toma la forma de la foto: el animal sale completo, sin cortes y sin huecos blancos.
+  // Devuelve el marco. Donde la foto ya venía cortada, el animal llega hasta la línea del marco
   function encuadrar(x, img, bx, by, bw, bh) {
-    const a = animal(img), k = Math.min(bw / a.w, bh / a.h), w = a.w * k, h = a.h * k;
+    const a = animal(img), W = img.naturalWidth, H = img.naturalHeight, M = 14;
+    const izq = a.x > 1 ? M : 0, der = a.x + a.w < W - 1 ? M : 0, arr = a.y > 1 ? M : 0, aba = a.y + a.h < H - 1 ? M : 0;
+    const k = Math.min((bw - izq - der) / a.w, (bh - arr - aba) / a.h), w = a.w * k, h = a.h * k;
+    const mw = w + izq + der, mh = h + arr + aba, mx = bx + (bw - mw) / 2, my = by + (bh - mh) / 2;
     x.imageSmoothingQuality = "high";
-    x.drawImage(img, a.x, a.y, a.w, a.h, bx + (bw - w) / 2, by + bh - h, w, h);
+    x.drawImage(img, a.x, a.y, a.w, a.h, mx + izq, my + arr, w, h);
+    return [mx, my, mw, mh];
   }
   return carnetPropio({
     n: "5", pre: "s_", KEY: "carnet_azul_textos", DB: "carnet_azul",
@@ -1672,9 +1677,10 @@ window.carnet5 = (() => {
       text(val("id"), L, 1030, 76, COL, { ...mid, color: "#b3432b" });
       text("Handler:", L, 1138, 60, COL, mid);
       text(nombre(val("handler")), L, 1256, 96, COL, name);
-      if (photo) encuadrar(x, photo, 804, 612, 418, 675);
+      let marco = [798, 603, 430, 684];
+      if (photo) marco = encuadrar(x, photo, ...marco);
       else if (!final) text("ANIMAL PHOTO", 1013, 960, 44, 390, hint);
-      x.strokeStyle = NAVY; x.lineWidth = 6; x.strokeRect(795, 600, 436, 690);
+      x.strokeStyle = NAVY; x.lineWidth = 6; x.strokeRect(marco[0] - 3, marco[1] - 3, marco[2] + 6, marco[3] + 6);
       text("In case of accident do not remove", 638, 1382, 50, 1180, mid);
       text("service dog from handler, they are to", 638, 1452, 50, 1180, mid);
       text("be transported together.", 638, 1522, 50, 1180, mid);

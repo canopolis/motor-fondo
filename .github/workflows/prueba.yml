@@ -13,8 +13,12 @@ jobs:
       - run: dotnet publish exe/EditorTarjetas.csproj -c Release -o sale
       - run: pip install -q playwright zxing-cpp pillow
       - run: |
-          export WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222
-          ./sale/Tarjeta-de-Servicio.exe &
-          sleep 25; python prueba.py
-      - uses: actions/upload-artifact@v4
+          export WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--remote-debugging-port=9222"
+          powershell -c "Start-Process sale/Tarjeta-de-Servicio.exe"
+          for i in $(seq 40); do curl -s http://127.0.0.1:9222/json/version && break; sleep 3; done
+          powershell -c "Get-Process | ? { \$_.Name -match 'Tarjeta|webview' } | select Name,Id,MainWindowTitle"
+          python -c "from PIL import ImageGrab; ImageGrab.grab().save('pantalla.png')" || true
+          python prueba.py
+      - if: always()
+        uses: actions/upload-artifact@v4
         with: { name: prueba, path: "*.png", retention-days: 1 }

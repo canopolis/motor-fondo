@@ -8,7 +8,7 @@
     <AssemblyTitle>Tarjeta de Servicio</AssemblyTitle>
     <Product>Tarjeta de Servicio</Product>
     <ApplicationIcon>icono.ico</ApplicationIcon>
-    <Version>1.4.0</Version>
+    <Version>1.5.0</Version>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>
     <PublishSingleFile>true</PublishSingleFile>

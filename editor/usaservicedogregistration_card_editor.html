@@ -1033,11 +1033,11 @@ function scalePreview() {
 }
 
 // ── Download PNG ───────────────────────────────────────────────────────
-// Nombre del PNG: "Zeus de Amber Larnett.png"
+// Nombre del PNG: "Carnet de Zeus.png"
 function pngName(animal, owner) {
   const nice = t => t.replace(/[\\/:*?"<>|\x00-\x1f]/g, " ").replace(/\s+/g, " ").trim().toLowerCase()
     .replace(/((?:^|\s)[od]['’]|^|[\s\-(])(\p{L})/gu, (m, a, b) => a.toUpperCase() + b.toUpperCase());
-  return ([nice(animal), nice(owner)].filter(Boolean).join(" de ") || "Service Dog") + ".png";
+  return "Carnet de " + (nice(animal) || "Perro") + ".png";
 }
 
 // En el .exe la ventana "Guardar como" la abre Windows
@@ -4145,7 +4145,7 @@ async function quitar(){
 $('cutBtn2').onclick=quitar;
 window.carnet2={falla,guardar,ocupado:()=>ocupado,reintentar(){if(!ocupado&&!cut)quitar()}};
 $('save').onclick=async()=>{
-  const nombrePng='Carnet '+(nombre(v('dog')).replace(/[^\p{L}\d ._-]/gu,'').trim()||'perro')+'.png';
+  const nombrePng='Carnet de '+(nombre(v('dog')).replace(/[^\p{L}\d ._-]/gu,'').trim()||'Perro')+'.png';
   $('save').disabled=true;$('msg').textContent='';
   try{
     let destino=null;

@@ -2296,14 +2296,14 @@ var qrcode = function() {
     return qrcode;
 }));
 </script><script>
-const c=document.querySelector('canvas'),x=c.getContext('2d'),W=2026,H=1276,B='#0b4796';
+const c=document.querySelector('canvas'),x=c.getContext('2d'),W=2026,H=1276,B='#ff5722';
 function t(s,X,Y,z,max,o={}){x.save();x.font=(o.b?'bold ':'')+z+'px Verdana';x.fillStyle=o.c||'#0e0e0e';const w=x.measureText(s).width,k=w>max?max/w:1;x.translate(X-(o.m?w*k/2:0),Y);x.scale(k,1);x.fillText(s,0,0);x.restore()}
 x.fillStyle='#fff';x.fillRect(0,0,W,H);
 x.strokeStyle='#999';x.lineWidth=5;x.setLineDash([18,13]);x.beginPath();x.arc(302,222,136,0,7);x.stroke();x.setLineDash([]);t('YOUR LOGO',302,234,34,230,{b:1,c:'#999',m:1});
 t('SERVICE DOG',480,268,126,960,{c:B,b:1});
 const q=qrcode(0,'H');q.addData('https://www.usaservicedogregistration.com');q.make();const n=q.getModuleCount(),m=Math.floor(340/n),z=m*n,qx=1718-z/2;x.fillStyle='#000';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(i,j))x.fillRect(qx+j*m,78+i*m,m,m);
 t('REGISTRATION #',1718,470,36,340,{b:1,c:B,m:1});t('123456789',1718,532,58,340,{b:1,m:1});
-x.fillStyle='#2f6fad';x.fillRect(166,440,450,540);
+x.fillStyle='#ffd9cc';x.fillRect(166,440,450,540);
 [['SERVICE DOG','Tucker'],['HANDLER','Olivia Smith'],['SERVICE DOG TASK','Mobility Assistance']].forEach(([a,b],i)=>{const y=484+i*182;t(a,672,y,40,800,{b:1,c:B});t(b,672,y+84,78,i?1270:820,{b:1})});
 x.fillStyle=B;x.fillRect(78,1046,1870,8);
 t('www.usaservicedogregistration.com',166,1158,56,1780,{c:B});

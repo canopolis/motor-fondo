@@ -3,12 +3,9 @@ on: { push: { branches: [prueba-110] } }
 jobs:
   p:
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     defaults: { run: { shell: bash } }
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with: { dotnet-version: 8.0.x }
-      - run: dotnet publish exe/EditorTarjetas.csproj -c Release -o sale
       - run: npm i --no-save playwright-core
-      - run: node prueba.mjs
+      - run: node bocetos.mjs

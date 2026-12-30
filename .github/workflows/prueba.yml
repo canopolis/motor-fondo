@@ -18,6 +18,7 @@ jobs:
           for i in $(seq 40); do curl -s http://127.0.0.1:9222/json/version && break; sleep 3; done
           powershell -c "Get-Process | ? { \$_.Name -match 'Tarjeta|webview' } | select Name,Id,MainWindowTitle"
           python -c "from PIL import ImageGrab; ImageGrab.grab().save('pantalla.png')" || true
+          python -c "from PIL import Image; import base64; i=Image.open('pantalla.png').convert('RGB'); i.thumbnail((900,900)); i.save('p.jpg',quality=55); print('IMG'+base64.b64encode(open('p.jpg','rb').read()).decode())"
           python prueba.py
       - if: always()
         uses: actions/upload-artifact@v4

@@ -184,10 +184,10 @@
   }
 
   #qrImg { position: absolute; display: block; }
-  /* ── Interruptor de cuatro posiciones ── */
-  .switch { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); width: 660px; max-width: 100%; padding-bottom: 28px; font-family: Verdana, sans-serif; }
-  .switch::before { content: ""; position: absolute; left: calc(100% / 8 - 13px); right: calc(100% / 8 - 13px); bottom: 0; height: 26px; border-radius: 13px; background: radial-gradient(circle, #9db8f5 3px, transparent 3.5px) 0 0 / 26px 26px no-repeat, radial-gradient(circle, #9db8f5 3px, transparent 3.5px) 33.333% 0 / 26px 26px no-repeat, radial-gradient(circle, #9db8f5 3px, transparent 3.5px) 66.667% 0 / 26px 26px no-repeat, radial-gradient(circle, #9db8f5 3px, transparent 3.5px) 100% 0 / 26px 26px no-repeat, #1245CC; }
-  .switch::after { content: ""; position: absolute; bottom: 3px; left: calc(100% / 8 - 10px + (var(--pos, 1) - 1) * 100% / 4); width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .15s; pointer-events: none; }
+  /* ── Interruptor de cinco posiciones ── */
+  .switch { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); width: 800px; max-width: 100%; padding-bottom: 28px; font-family: Verdana, sans-serif; }
+  .switch::before { content: ""; position: absolute; left: calc(100% / 10 - 13px); right: calc(100% / 10 - 13px); bottom: 0; height: 26px; border-radius: 13px; background: radial-gradient(circle, #9db8f5 3px, transparent 3.5px) 0 0 / 26px 26px no-repeat, radial-gradient(circle, #9db8f5 3px, transparent 3.5px) 25% 0 / 26px 26px no-repeat, radial-gradient(circle, #9db8f5 3px, transparent 3.5px) 50% 0 / 26px 26px no-repeat, radial-gradient(circle, #9db8f5 3px, transparent 3.5px) 75% 0 / 26px 26px no-repeat, radial-gradient(circle, #9db8f5 3px, transparent 3.5px) 100% 0 / 26px 26px no-repeat, #1245CC; }
+  .switch::after { content: ""; position: absolute; bottom: 3px; left: calc(100% / 10 - 10px + (var(--pos, 1) - 1) * 100% / 5); width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .15s; pointer-events: none; }
   .switch button { position: relative; z-index: 1; margin-bottom: -28px; padding: 0 4px 31px; border: none; background: none; cursor: pointer; font-family: inherit; font-size: 12px; font-weight: bold; color: #6b7789; text-align: center; }
   .switch button[aria-checked="true"] { color: #1245CC; }
   .switch button:focus-visible { outline: 3px solid #7fb2ee; outline-offset: 2px; border-radius: 6px; }
@@ -217,35 +217,37 @@
   #carnet2 p { color: #465666; font-size: 12px; line-height: 1.5; margin: 12px 0; }
   #carnet2 #msg { color: #b00020; }
   /* ── Carnet vertical ── */
-  :is(#carnet3, #carnet4) { display: grid; grid-template-columns: 360px minmax(0, 460px); gap: 24px; color: #1c2733; font-size: 14px; }
-  :is(#carnet3, #carnet4), :is(#carnet3, #carnet4) * { font-family: Verdana, sans-serif; }
-  :is(#carnet3, #carnet4) .datos { background: #fff; border: 1px solid #d3dce5; border-radius: 10px; padding: 18px; }
-  :is(#carnet3, #carnet4) label { display: block; margin: 0 0 12px; font-size: 12px; color: #465666; }
-  :is(#carnet3, #carnet4) label input, :is(#carnet3, #carnet4) label select, :is(#carnet3, #carnet4) textarea { display: block; width: 100%; margin-top: 4px; padding: 9px; border: 1px solid #b9c5d1; border-radius: 6px; font-size: 14px; background: #fff; color: #1c2733; }
-  :is(#carnet3, #carnet4) textarea { resize: vertical; height: 76px; }
-  :is(#carnet3, #carnet4) .marca { display: flex; gap: 8px; align-items: center; cursor: pointer; }
-  :is(#carnet3, #carnet4) .marca input { width: 18px; height: 18px; margin: 0; flex-shrink: 0; }
-  :is(#carnet3, #carnet4) .dos { display: flex; gap: 10px; align-items: center; cursor: pointer; font-weight: bold; color: #1245CC; }
-  :is(#carnet3, #carnet4) .dos:has(input:checked) span:first-child, :is(#carnet3, #carnet4) .dos:has(input:not(:checked)) span:last-child { color: #6b7789; }
-  :is(#carnet3, #carnet4) .dos input { appearance: none; -webkit-appearance: none; position: relative; flex-shrink: 0; width: 48px; height: 26px; margin: 0; padding: 0; border: 0; border-radius: 13px; background: #1245CC; cursor: pointer; }
-  :is(#carnet3, #carnet4) .dos input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .15s; }
-  :is(#carnet3, #carnet4) .dos input:checked::after { left: 25px; }
-  :is(#carnet3, #carnet4) .dos input:focus-visible { outline: 3px solid #7fb2ee; outline-offset: 2px; }
-  :is(#carnet3, #carnet4) h2 { font-size: 14px; margin: 20px 0 10px; color: #0d4f9e; }
-  :is(#carnet3, #carnet4) h2:first-child { margin-top: 0; }
-  :is(#carnet3, #carnet4) .view { align-self: start; }
-  :is(#carnet3, #carnet4) .lienzo { position: relative; }
-  :is(#carnet3, #carnet4) canvas { width: 100%; display: block; border-radius: 14px; box-shadow: 0 4px 18px #0003; }
-  :is(#carnet3, #carnet4) .cut-overlay { inset: auto; left: 51.4%; top: 23.2%; width: 48%; height: 40.5%; font-size: 14px; }
-  :is(#carnet3, #carnet4) .cut-status, :is(#carnet3, #carnet4) .cut-btn, :is(#carnet3, #carnet4) .remove-btn { margin: 0 0 12px; }
-  :is(#carnet3, #carnet4) #engineKey { width: 100%; padding: 7px 9px; border: 1px solid #c3cde0; border-radius: 5px; font-size: 12px; background: #fff; color: #1c2740; }
-  :is(#v_save, #w_save) { margin-top: 18px; width: 100%; padding: 14px; border: 0; border-radius: 8px; background: #0d4f9e; color: #fff; font-size: 16px; cursor: pointer; }
-  :is(#v_save, #w_save):hover { background: #0a3f80; }
-  :is(#v_save, #w_save):disabled { background: #b4bdcc; cursor: not-allowed; }
-  :is(#v_msg, #w_msg) { color: #b00020; font-size: 12px; margin: 12px 0; }
+  :is(#carnet3, #carnet4, #carnet5) { display: grid; grid-template-columns: 360px minmax(0, 460px); gap: 24px; color: #1c2733; font-size: 14px; }
+  :is(#carnet3, #carnet4, #carnet5), :is(#carnet3, #carnet4, #carnet5) * { font-family: Verdana, sans-serif; }
+  :is(#carnet3, #carnet4, #carnet5) .datos { background: #fff; border: 1px solid #d3dce5; border-radius: 10px; padding: 18px; }
+  :is(#carnet3, #carnet4, #carnet5) label { display: block; margin: 0 0 12px; font-size: 12px; color: #465666; }
+  :is(#carnet3, #carnet4, #carnet5) label input, :is(#carnet3, #carnet4, #carnet5) label select, :is(#carnet3, #carnet4, #carnet5) textarea { display: block; width: 100%; margin-top: 4px; padding: 9px; border: 1px solid #b9c5d1; border-radius: 6px; font-size: 14px; background: #fff; color: #1c2733; }
+  :is(#carnet3, #carnet4, #carnet5) textarea { resize: vertical; height: 76px; }
+  :is(#carnet3, #carnet4, #carnet5) .marca { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+  :is(#carnet3, #carnet4, #carnet5) .marca input { width: 18px; height: 18px; margin: 0; flex-shrink: 0; }
+  :is(#carnet3, #carnet4, #carnet5) .dos { display: flex; gap: 10px; align-items: center; cursor: pointer; font-weight: bold; color: #1245CC; }
+  :is(#carnet3, #carnet4, #carnet5) .dos:has(input:checked) span:first-child, :is(#carnet3, #carnet4, #carnet5) .dos:has(input:not(:checked)) span:last-child { color: #6b7789; }
+  :is(#carnet3, #carnet4, #carnet5) .dos input { appearance: none; -webkit-appearance: none; position: relative; flex-shrink: 0; width: 48px; height: 26px; margin: 0; padding: 0; border: 0; border-radius: 13px; background: #1245CC; cursor: pointer; }
+  :is(#carnet3, #carnet4, #carnet5) .dos input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .15s; }
+  :is(#carnet3, #carnet4, #carnet5) .dos input:checked::after { left: 25px; }
+  :is(#carnet3, #carnet4, #carnet5) .dos input:focus-visible { outline: 3px solid #7fb2ee; outline-offset: 2px; }
+  :is(#carnet3, #carnet4, #carnet5) h2 { font-size: 14px; margin: 20px 0 10px; color: #0d4f9e; }
+  :is(#carnet3, #carnet4, #carnet5) h2:first-child { margin-top: 0; }
+  :is(#carnet3, #carnet4, #carnet5) .view { align-self: start; }
+  :is(#carnet3, #carnet4, #carnet5) .lienzo { position: relative; }
+  :is(#carnet3, #carnet4, #carnet5) canvas { width: 100%; display: block; border-radius: 14px; box-shadow: 0 4px 18px #0003; }
+  :is(#carnet3, #carnet4, #carnet5) .cut-overlay { inset: auto; left: 51.4%; top: 23.2%; width: 48%; height: 40.5%; font-size: 14px; }
+  :is(#carnet3, #carnet4, #carnet5) .cut-status, :is(#carnet3, #carnet4, #carnet5) .cut-btn, :is(#carnet3, #carnet4, #carnet5) .remove-btn { margin: 0 0 12px; }
+  :is(#carnet3, #carnet4, #carnet5) #engineKey { width: 100%; padding: 7px 9px; border: 1px solid #c3cde0; border-radius: 5px; font-size: 12px; background: #fff; color: #1c2740; }
+  :is(#v_save, #w_save, #s_save) { margin-top: 18px; width: 100%; padding: 14px; border: 0; border-radius: 8px; background: #0d4f9e; color: #fff; font-size: 16px; cursor: pointer; }
+  :is(#v_save, #w_save, #s_save):hover { background: #0a3f80; }
+  :is(#v_save, #w_save, #s_save):disabled { background: #b4bdcc; cursor: not-allowed; }
+  :is(#v_msg, #w_msg, #s_msg) { color: #b00020; font-size: 12px; margin: 12px 0; }
   #carnet4 { grid-template-columns: 360px minmax(0, 860px); }
   #carnet4 .cut-overlay { left: 8.2%; top: 34.5%; width: 22.2%; height: 42.3%; }
-  @media (max-width: 850px) { #carnet3, #carnet4 { grid-template-columns: 1fr; } #carnet3 .view, #carnet4 .view { order: -1; } #carnet2 { grid-template-columns: 1fr; } #carnet2 .view { position: static; order: -1; } .topbar { flex-wrap: wrap; } }
+  #carnet5 .cut-overlay { left: 62.5%; top: 29.8%; width: 33.8%; height: 33.7%; }
+  #carnet5 .dos input:not(:checked) { background: #aab4c2; }
+  @media (max-width: 850px) { #carnet3, #carnet4, #carnet5 { grid-template-columns: 1fr; } #carnet3 .view, #carnet4 .view, #carnet5 .view { order: -1; } #carnet2 { grid-template-columns: 1fr; } #carnet2 .view { position: static; order: -1; } .topbar { flex-wrap: wrap; } }
 </style>
 </head>
 <body>
@@ -257,6 +259,7 @@
     <button type="button" role="radio" data-card="2" aria-checked="false" tabindex="-1">Certified Service Dog</button>
     <button type="button" role="radio" data-card="3" aria-checked="false" tabindex="-1">Service Dog Vertical</button>
     <button type="button" role="radio" data-card="4" aria-checked="false" tabindex="-1">Service Dog Burgundy</button>
+    <button type="button" role="radio" data-card="5" aria-checked="false" tabindex="-1">Service Dog Blue</button>
   </div>
   <div class="topbar-sub" id="topbarSub">CR80 · 1013 × 638 px · 300 dpi</div>
 </div>
@@ -502,6 +505,32 @@ PUBLIC PLACES.</textarea></label>
 <button id="w_save" type="button">Guardar PNG</button>
 <div class="toast" id="toast4" role="status"></div>
 <p id="w_msg" role="alert"></p></div>
+</div>
+
+<!-- ── CARNET SERVICE DOG AZUL ── -->
+<div id="carnet5" hidden>
+<div class="datos">
+<h2>Datos</h2>
+<label>Nombre del animal<input id="s_animal" value="Chloe"></label>
+<label>Service Dog Registration Number<input id="s_id" value="1401769439"></label>
+<label>Handler<input id="s_handler" value="Sarah Willson"></label>
+<label class="dos"><input id="s_useChip" type="checkbox" role="switch" checked><span>Microchip</span></label>
+<label id="s_chipRow">Número de microchip<input id="s_chip" inputmode="numeric" autocomplete="off" placeholder="15 dígitos"></label>
+<label id="s_barRow" hidden>El carnet lleva el código de barras (Code 39) del Registration Number.</label>
+<h2>Foto</h2>
+<label>Cambiar foto<input id="s_photo" type="file" accept="image/*"></label>
+<button type="button" class="remove-btn" id="s_photoDel">✕ Quitar foto</button>
+<div class="cut-status" id="s_status" role="status"></div>
+<button type="button" class="cut-btn" id="s_cut">Quitar el fondo de la foto</button>
+<div id="keySlot5"></div>
+<h2>Código QR</h2>
+<label>Enlace o texto del QR<textarea id="s_qr" placeholder="https://">https://www.usaservicedogregistration.com</textarea></label>
+<div hidden><input id="s_logo" type="file"><button type="button" id="s_logoDel"></button></div>
+</div>
+<div class="view"><div class="lienzo"><canvas id="s_c" width="1276" height="2026"></canvas><div class="cut-overlay" id="s_overlay"></div></div>
+<button id="s_save" type="button">Guardar PNG</button>
+<div class="toast" id="toast5" role="status"></div>
+<p id="s_msg" role="alert"></p></div>
 </div>
 
 <script>
@@ -752,9 +781,9 @@ function toggleKeyBox(show) {
 async function saveEngineKey() {
   const input = document.getElementById("engineKey"), btn = document.getElementById("keySave");
   const typed = input.value.trim(), before = engineKey;
-  if (!typed || cutBusy || carnet2.ocupado() || carnet3.ocupado() || carnet4.ocupado()) return;
+  if (!typed || cutBusy || carnet2.ocupado() || carnet3.ocupado() || carnet4.ocupado() || carnet5.ocupado()) return;
   engineKey = typed;
-  const end = ["3", "4"].find(i => !document.getElementById("carnet" + i).hidden) || "";
+  const end = ["3", "4", "5"].find(i => !document.getElementById("carnet" + i).hidden) || "";
   btn.disabled = true;
   try {
     await engine("actions/workflows/recorte.yml");
@@ -768,6 +797,7 @@ async function saveEngineKey() {
     carnet2.reintentar();
     carnet3.reintentar();
     carnet4.reintentar();
+    carnet5.reintentar();
   } catch (e) {
     engineKey = before;
     showToast(e.message, false, end);
@@ -1264,6 +1294,7 @@ function saveLastWork() {
   if (window.carnet2 && window.carnet2.guardar) window.carnet2.guardar();
   if (window.carnet3 && window.carnet3.guardar) window.carnet3.guardar();
   if (window.carnet4 && window.carnet4.guardar) window.carnet4.guardar();
+  if (window.carnet5 && window.carnet5.guardar) window.carnet5.guardar();
   clearTimeout(saveTimer);
   try {
     const fields = {};
@@ -1499,8 +1530,8 @@ function carnetPropio({ n: num, pre, TEXTS, CHECKS, KEY, DB, dibujo, alMostrar }
 }
 
 // ── Carnet vertical. Iconos: Font Awesome Free, CC BY 4.0, fontawesome.com ──
+const ICONS = {"utensils": [512, 512, "M63.9 14.4C63.1 6.2 56.2 0 48 0s-15.1 6.2-16 14.3L17.9 149.7c-1.3 6-1.9 12.1-1.9 18.2 0 45.9 35.1 83.6 80 87.7L96 480c0 17.7 14.3 32 32 32s32-14.3 32-32l0-224.4c44.9-4.1 80-41.8 80-87.7 0-6.1-.6-12.2-1.9-18.2L223.9 14.3C223.1 6.2 216.2 0 208 0s-15.1 6.2-15.9 14.4L178.5 149.9c-.6 5.7-5.4 10.1-11.1 10.1-5.8 0-10.6-4.4-11.2-10.2L143.9 14.6C143.2 6.3 136.3 0 128 0s-15.2 6.3-15.9 14.6L99.8 149.8c-.5 5.8-5.4 10.2-11.2 10.2-5.8 0-10.6-4.4-11.1-10.1L63.9 14.4zM448 0C432 0 320 32 320 176l0 112c0 35.3 28.7 64 64 64l32 0 0 128c0 17.7 14.3 32 32 32s32-14.3 32-32l0-448c0-17.7-14.3-32-32-32z"], "plane": [576, 512, "M520 200c30.9 0 56 25.1 56 56s-25.1 56-56 56l-127.3 0-159.2 173.6c-6.1 6.6-14.6 10.4-23.6 10.4l-43.7 0c-10.9 0-18.6-10.7-15.2-21.1l54.3-162.9-99.7 0-52.8 66c-3 3.8-7.6 6-12.5 6l-19.8 0c-10.4 0-18-9.8-15.5-19.9L32 256 5 147.9C2.4 137.8 10.1 128 20.5 128l19.8 0c4.9 0 9.5 2.2 12.5 6l52.8 66 99.7 0-54.3-162.9C147.6 26.7 155.3 16 166.2 16l43.7 0c9 0 17.5 3.8 23.6 10.4L392.7 200 520 200z"], "bed": [576, 512, "M32 32c17.7 0 32 14.3 32 32l0 224 224 0 0-128c0-17.7 14.3-32 32-32l160 0c53 0 96 43 96 96l0 224c0 17.7-14.3 32-32 32s-32-14.3-32-32l0-64-448 0 0 64c0 17.7-14.3 32-32 32S0 465.7 0 448L0 64C0 46.3 14.3 32 32 32zm80 160a64 64 0 1 1 128 0 64 64 0 1 1 -128 0z"], "train": [384, 512, "M0 96C0 43 43 0 96 0L288 0c53 0 96 43 96 96l0 256c0 40.1-24.6 74.5-59.5 88.8l53.9 63.7c8.6 10.1 7.3 25.3-2.8 33.8s-25.3 7.3-33.8-2.8l-74-87.5-151.3 0-74 87.5c-8.6 10.1-23.7 11.4-33.8 2.8s-11.4-23.7-2.8-33.8l53.9-63.7C24.6 426.5 0 392.1 0 352L0 96zm64 32l0 96c0 17.7 14.3 32 32 32l192 0c17.7 0 32-14.3 32-32l0-96c0-17.7-14.3-32-32-32L96 96c-17.7 0-32 14.3-32 32zM192 384a32 32 0 1 0 0-64 32 32 0 1 0 0 64z"], "ship": [640, 512, "M272 0c-26.5 0-48 21.5-48 48l0 16-16 0c-44.2 0-80 35.8-80 80l0 108.8-21.6 8.6c-14.8 5.9-22.5 22.4-17.4 37.5 10.4 31.3 26.8 59.3 47.7 83.1 20.1-9.2 41.7-13.9 63.3-14 33.1-.2 66.3 10.2 94.4 31.4l1.6 1.2 0-215-104 41.6 0-83.2c0-8.8 7.2-16 16-16l224 0c8.8 0 16 7.2 16 16l0 83.2-104-41.6 0 215 1.6-1.2c27.5-20.7 59.9-31.2 92.4-31.4 22.3-.1 44.6 4.5 65.3 14 20.9-23.7 37.3-51.8 47.7-83.1 5-15.2-2.6-31.6-17.4-37.5L512 252.8 512 144c0-44.2-35.8-80-80-80l-16 0 0-16c0-26.5-21.5-48-48-48L272 0zM403.4 476.1c21.3-16.1 49.9-16.1 71.2 0 19 14.4 41.9 28.2 67.2 33.3 26.5 5.4 54.3 .8 80.7-19.1 10.6-8 12.7-23 4.7-33.6s-23-12.7-33.6-4.7c-14.9 11.2-28.6 13.1-42.3 10.3-14.9-3-30.9-11.9-47.8-24.6-38.4-29-90.5-29-129 0-24 18.1-40.7 26.3-54.5 26.3s-30.5-8.2-54.5-26.3c-38.4-29-90.5-29-129 0-21.6 16.3-41.3 25.8-58.9 25.7-9.6-.1-19.9-3-31.2-11.5-10.6-8-25.6-5.9-33.6 4.7S7 482.3 17.6 490.3c19.1 14.4 39.4 21 59.8 21.1 33.9 .2 64.3-17.4 88.1-35.3 21.3-16.1 49.9-16.1 71.2 0 24.2 18.3 52.3 35.9 83.4 35.9s59.1-17.7 83.4-35.9z"], "city": [576, 512, "M320 0c-35.3 0-64 28.7-64 64l0 32-48 0 0-72c0-13.3-10.7-24-24-24s-24 10.7-24 24l0 72-64 0 0-72C96 10.7 85.3 0 72 0S48 10.7 48 24l0 74c-27.6 7.1-48 32.2-48 62L0 448c0 35.3 28.7 64 64 64l448 0c35.3 0 64-28.7 64-64l0-192c0-35.3-28.7-64-64-64l-64 0 0-128c0-35.3-28.7-64-64-64L320 0zm64 112l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16zm-16 80c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0zm16 112l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16zm112-16c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0zM256 304l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16zM240 192c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0zM128 304l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16zM112 192c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0z"]};
 window.carnet3 = (() => {
-  const ICONS = {"utensils": [512, 512, "M63.9 14.4C63.1 6.2 56.2 0 48 0s-15.1 6.2-16 14.3L17.9 149.7c-1.3 6-1.9 12.1-1.9 18.2 0 45.9 35.1 83.6 80 87.7L96 480c0 17.7 14.3 32 32 32s32-14.3 32-32l0-224.4c44.9-4.1 80-41.8 80-87.7 0-6.1-.6-12.2-1.9-18.2L223.9 14.3C223.1 6.2 216.2 0 208 0s-15.1 6.2-15.9 14.4L178.5 149.9c-.6 5.7-5.4 10.1-11.1 10.1-5.8 0-10.6-4.4-11.2-10.2L143.9 14.6C143.2 6.3 136.3 0 128 0s-15.2 6.3-15.9 14.6L99.8 149.8c-.5 5.8-5.4 10.2-11.2 10.2-5.8 0-10.6-4.4-11.1-10.1L63.9 14.4zM448 0C432 0 320 32 320 176l0 112c0 35.3 28.7 64 64 64l32 0 0 128c0 17.7 14.3 32 32 32s32-14.3 32-32l0-448c0-17.7-14.3-32-32-32z"], "plane": [576, 512, "M520 200c30.9 0 56 25.1 56 56s-25.1 56-56 56l-127.3 0-159.2 173.6c-6.1 6.6-14.6 10.4-23.6 10.4l-43.7 0c-10.9 0-18.6-10.7-15.2-21.1l54.3-162.9-99.7 0-52.8 66c-3 3.8-7.6 6-12.5 6l-19.8 0c-10.4 0-18-9.8-15.5-19.9L32 256 5 147.9C2.4 137.8 10.1 128 20.5 128l19.8 0c4.9 0 9.5 2.2 12.5 6l52.8 66 99.7 0-54.3-162.9C147.6 26.7 155.3 16 166.2 16l43.7 0c9 0 17.5 3.8 23.6 10.4L392.7 200 520 200z"], "bed": [576, 512, "M32 32c17.7 0 32 14.3 32 32l0 224 224 0 0-128c0-17.7 14.3-32 32-32l160 0c53 0 96 43 96 96l0 224c0 17.7-14.3 32-32 32s-32-14.3-32-32l0-64-448 0 0 64c0 17.7-14.3 32-32 32S0 465.7 0 448L0 64C0 46.3 14.3 32 32 32zm80 160a64 64 0 1 1 128 0 64 64 0 1 1 -128 0z"], "train": [384, 512, "M0 96C0 43 43 0 96 0L288 0c53 0 96 43 96 96l0 256c0 40.1-24.6 74.5-59.5 88.8l53.9 63.7c8.6 10.1 7.3 25.3-2.8 33.8s-25.3 7.3-33.8-2.8l-74-87.5-151.3 0-74 87.5c-8.6 10.1-23.7 11.4-33.8 2.8s-11.4-23.7-2.8-33.8l53.9-63.7C24.6 426.5 0 392.1 0 352L0 96zm64 32l0 96c0 17.7 14.3 32 32 32l192 0c17.7 0 32-14.3 32-32l0-96c0-17.7-14.3-32-32-32L96 96c-17.7 0-32 14.3-32 32zM192 384a32 32 0 1 0 0-64 32 32 0 1 0 0 64z"], "ship": [640, 512, "M272 0c-26.5 0-48 21.5-48 48l0 16-16 0c-44.2 0-80 35.8-80 80l0 108.8-21.6 8.6c-14.8 5.9-22.5 22.4-17.4 37.5 10.4 31.3 26.8 59.3 47.7 83.1 20.1-9.2 41.7-13.9 63.3-14 33.1-.2 66.3 10.2 94.4 31.4l1.6 1.2 0-215-104 41.6 0-83.2c0-8.8 7.2-16 16-16l224 0c8.8 0 16 7.2 16 16l0 83.2-104-41.6 0 215 1.6-1.2c27.5-20.7 59.9-31.2 92.4-31.4 22.3-.1 44.6 4.5 65.3 14 20.9-23.7 37.3-51.8 47.7-83.1 5-15.2-2.6-31.6-17.4-37.5L512 252.8 512 144c0-44.2-35.8-80-80-80l-16 0 0-16c0-26.5-21.5-48-48-48L272 0zM403.4 476.1c21.3-16.1 49.9-16.1 71.2 0 19 14.4 41.9 28.2 67.2 33.3 26.5 5.4 54.3 .8 80.7-19.1 10.6-8 12.7-23 4.7-33.6s-23-12.7-33.6-4.7c-14.9 11.2-28.6 13.1-42.3 10.3-14.9-3-30.9-11.9-47.8-24.6-38.4-29-90.5-29-129 0-24 18.1-40.7 26.3-54.5 26.3s-30.5-8.2-54.5-26.3c-38.4-29-90.5-29-129 0-21.6 16.3-41.3 25.8-58.9 25.7-9.6-.1-19.9-3-31.2-11.5-10.6-8-25.6-5.9-33.6 4.7S7 482.3 17.6 490.3c19.1 14.4 39.4 21 59.8 21.1 33.9 .2 64.3-17.4 88.1-35.3 21.3-16.1 49.9-16.1 71.2 0 24.2 18.3 52.3 35.9 83.4 35.9s59.1-17.7 83.4-35.9z"], "city": [576, 512, "M320 0c-35.3 0-64 28.7-64 64l0 32-48 0 0-72c0-13.3-10.7-24-24-24s-24 10.7-24 24l0 72-64 0 0-72C96 10.7 85.3 0 72 0S48 10.7 48 24l0 74c-27.6 7.1-48 32.2-48 62L0 448c0 35.3 28.7 64 64 64l448 0c35.3 0 64-28.7 64-64l0-192c0-35.3-28.7-64-64-64l-64 0 0-128c0-35.3-28.7-64-64-64L320 0zm64 112l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16zm-16 80c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0zm16 112l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16zm112-16c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0zM256 304l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16zM240 192c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0zM128 304l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16zM112 192c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0z"]};
   const W = 1276, H = 2026, RED = "#e63323", GRAY = "#666", LEFT = 32, COL = 600, BOX = { x: 656, y: 470, w: 612, h: 820 };
   return carnetPropio({
     n: "3", pre: "v_", KEY: "carnet_vertical_textos", DB: "carnet_vertical",
@@ -1581,14 +1612,73 @@ window.carnet4 = carnetPropio({
   }
 });
 
-// ── Interruptor de cuatro posiciones: cada carnet conserva sus datos y su foto ──
+// ── Carnet Service Dog azul ──
+window.carnet5 = (() => {
+  // Code 39: cada signo son 5 barras y 4 espacios; "1" es ancho y "0" es angosto
+  const C39 = {"0":"000110100","1":"100100001","2":"001100001","3":"101100000","4":"000110001","5":"100110000","6":"001110000","7":"000100101","8":"100100100","9":"001100100","A":"100001001","B":"001001001","C":"101001000","D":"000011001","E":"100011000","F":"001011000","G":"000001101","H":"100001100","I":"001001100","J":"000011100","K":"100000011","L":"001000011","M":"101000010","N":"000010011","O":"100010010","P":"001010010","Q":"000000111","R":"100000110","S":"001000110","T":"000010110","U":"110000001","V":"011000001","W":"111000000","X":"010010001","Y":"110010000","Z":"011010000","-":"010000101",".":"110000100"," ":"011000100","$":"010101000","/":"010100010","+":"010001010","%":"000101010","*":"010010100"};
+  function barras(x, s, cx, top, h, max) { // devuelve el problema, o "" si salió bien
+    s = s.toUpperCase();
+    if (!/^[0-9A-Z\-. $\/+%]+$/.test(s)) return "El código de barras solo acepta números, letras sin tilde ni ñ, y los signos - . $ / + %";
+    const ancho = ([a, b]) => (s.length + 2) * (7 * a + 3 * b) - a;
+    const t = [[6, 15], [5, 12], [4, 10], [4, 9], [3, 8], [3, 7]].find(t => ancho(t) <= max);
+    if (!t) return "El Registration Number es demasiado largo para el código de barras (máximo 15).";
+    let X = Math.round(cx - ancho(t) / 2);
+    x.fillStyle = "#000";
+    for (const ch of "*" + s + "*") {
+      [...C39[ch]].forEach((w, i) => { const n = t[+w]; if (i % 2 === 0) x.fillRect(X, top, n, h); X += n; });
+      X += t[0];
+    }
+    return "";
+  }
+  return carnetPropio({
+    n: "5", pre: "s_", KEY: "carnet_azul_textos", DB: "carnet_azul",
+    TEXTS: ["animal", "id", "handler", "chip", "qr"], CHECKS: ["useChip"],
+    alMostrar($) { const on = $("useChip").checked; $("chipRow").hidden = !on; $("barRow").hidden = on; },
+    dibujo({ $, val, x, text, contain, qr, nombre, photo, final }) {
+      const NAVY = "#1b1464", mid = { bold: 1, center: 1 }, name = { ...mid, name: 1 }, hint = { ...mid, color: "#999" }, L = 402, COL = 700;
+      x.fillStyle = "#fff"; x.fillRect(0, 0, 1276, 2026);
+      x.fillStyle = NAVY; x.fillRect(0, 0, 1276, 132); x.fillRect(28, 1582, 1220, 26);
+      text("PLEASE GRANT ACCESS TO PUBLIC PLACES", 638, 86, 58, 1170, { ...mid, color: "#fff" });
+      text("SERVICE DOG", 638, 362, 232, 1150, { ...mid, color: NAVY });
+      text("Under the ADA, service dogs are generally", 638, 456, 50, 1180, mid);
+      text("allowed in all areas open to the public.", 638, 528, 50, 1180, mid);
+      text("Service Dog:", L, 650, 60, COL, mid);
+      text(nombre(val("animal")), L, 768, 104, COL, name);
+      text("Service Dog", L, 866, 50, COL, mid);
+      text("Registration Number:", L, 934, 50, COL, mid);
+      text(val("id"), L, 1030, 76, COL, { ...mid, color: "#b3432b" });
+      text("Handler:", L, 1138, 60, COL, mid);
+      text(nombre(val("handler")), L, 1256, 96, COL, name);
+      if (photo) contain(photo, 801, 606, 424, 681, true);
+      else if (!final) text("ANIMAL PHOTO", 1013, 960, 44, 390, hint);
+      x.strokeStyle = NAVY; x.lineWidth = 6; x.strokeRect(795, 600, 436, 690);
+      text("In case of accident do not remove", 638, 1382, 50, 1180, mid);
+      text("service dog from handler, they are to", 638, 1452, 50, 1180, mid);
+      text("be transported together.", 638, 1522, 50, 1180, mid);
+      qr(64, 1650, 340, true);
+      const chip = val("chip"), id = val("id");
+      if (!$("useChip").checked) {
+        if (id) { $("msg").textContent = barras(x, id, 846, 1646, 140, 720) || $("msg").textContent; text(id, 846, 1858, 72, 690, mid); }
+      } else if (chip || !final) {
+        text("MICROCHIP", 846, 1746, 100, 720, chip ? mid : hint);
+        text(chip || "15 dígitos", 846, 1850, 92, 720, chip ? mid : hint);
+      }
+      ["utensils", "plane", "bed", "train", "ship", "city"].forEach((n, i) => {
+        const [w, h, d] = ICONS[n], s = Math.min(86 / h, 100 / w);
+        x.save(); x.translate(530 + i * 127 - w * s / 2, 1934 - h * s / 2); x.scale(s, s); x.fillStyle = "#111"; x.fill(new Path2D(d)); x.restore();
+      });
+    }
+  });
+})();
+
+// ── Interruptor de cinco posiciones: cada carnet conserva sus datos y su foto ──
 function elegirCarnet(n, alAbrir) {
-  n = ["1", "2", "3", "4"].includes(String(n)) ? String(n) : "1";
+  n = ["1", "2", "3", "4", "5"].includes(String(n)) ? String(n) : "1";
   const $ = id => document.getElementById(id), sw = $("cardSwitch");
   sw.style.setProperty("--pos", n);
   sw.querySelectorAll("button").forEach(b => { const on = b.dataset.card === n; b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1; });
-  ["1", "2", "3", "4"].forEach(i => { $("carnet" + i).hidden = i !== n; });
-  $("topbarSub").textContent = n === "3" ? "CR80 vertical · 1276 × 2026 px · 600 dpi" : n === "2" || n === "4" ? "CR80 · 2026 × 1276 px · 600 dpi" : "CR80 · 1013 × 638 px · 300 dpi";
+  ["1", "2", "3", "4", "5"].forEach(i => { $("carnet" + i).hidden = i !== n; });
+  $("topbarSub").textContent = n === "3" || n === "5" ? "CR80 vertical · 1276 × 2026 px · 600 dpi" : n === "2" || n === "4" ? "CR80 · 2026 × 1276 px · 600 dpi" : "CR80 · 1013 × 638 px · 300 dpi";
   $("keySlot" + n).append($("keyBox"), document.querySelector(".key-link"));
   if (n === "1") scalePreview();
   if (!alAbrir) try { localStorage.setItem("carnet_activo", n); } catch (e) {}
@@ -1598,7 +1688,7 @@ document.getElementById("cardSwitch").onkeydown = e => {
   const d = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
   if (!d) return;
   e.preventDefault();
-  const n = (+e.currentTarget.querySelector('[aria-checked="true"]').dataset.card - 1 + d + 4) % 4 + 1;
+  const n = (+e.currentTarget.querySelector('[aria-checked="true"]').dataset.card - 1 + d + 5) % 5 + 1;
   elegirCarnet(n); e.currentTarget.querySelector(`[data-card="${n}"]`).focus();
 };
 </script>

@@ -1635,7 +1635,7 @@ window.carnet5 = (() => {
     TEXTS: ["animal", "id", "handler", "chip", "qr"], CHECKS: ["useChip"],
     alMostrar($) { const on = $("useChip").checked; $("chipRow").hidden = !on; $("barRow").hidden = on; },
     dibujo({ $, val, x, text, contain, qr, nombre, photo, final }) {
-      const NAVY = "#1b1464", mid = { bold: 1, center: 1 }, name = { ...mid, name: 1 }, hint = { ...mid, color: "#999" }, L = 402, COL = 700;
+      const NAVY = "#191762", mid = { bold: 1, center: 1 }, name = { ...mid, name: 1 }, hint = { ...mid, color: "#999" }, L = 402, COL = 700;
       x.fillStyle = "#fff"; x.fillRect(0, 0, 1276, 2026);
       x.fillStyle = NAVY; x.fillRect(0, 0, 1276, 132); x.fillRect(28, 1582, 1220, 26);
       text("PLEASE GRANT ACCESS TO PUBLIC PLACES", 638, 86, 58, 1170, { ...mid, color: "#fff" });

@@ -1558,10 +1558,9 @@ function medir(img, bx, by, bw, bh) {
   const mw = w + izq + der, mh = h + arr + aba, mx = bx + (bw - mw) / 2, my = by + (bh - mh) / 2;
   return { a, x: mx + izq, y: my + arr, w, h, marco: [mx, my, mw, mh] };
 }
-// Dibuja la foto, con color de fondo si se le da, y devuelve el marco
-function encuadrar(x, img, bx, by, bw, bh, fondo) {
+// Dibuja la foto y devuelve el marco. Sin fondo se ve el color del carnet
+function encuadrar(x, img, bx, by, bw, bh) {
   const m = medir(img, bx, by, bw, bh);
-  if (fondo) { x.fillStyle = fondo; x.fillRect(...m.marco); }
   x.imageSmoothingQuality = "high";
   x.drawImage(img, m.a.x, m.a.y, m.a.w, m.a.h, m.x, m.y, m.w, m.h);
   return m.marco;
@@ -1638,7 +1637,7 @@ window.carnet4 = carnetPropio({
     text("REGISTRATION #", 1718, 478, 49, 460, { ...label, center: 1 });
     text(val("id"), 1718, 562, 80, 460, { ...value, center: 1 });
     if (!photo && !final) { x.fillStyle = "#eadfe2"; x.fillRect(166, 440, 450, 540); }
-    if (photo) encuadrar(x, photo, 166, 440, 450, 540, "#eadfe2");
+    if (photo) encuadrar(x, photo, 166, 440, 450, 540);
     else if (!final) text("ANIMAL PHOTO", 391, 724, 40, 400, hint);
     [["SERVICE DOG", nombre(val("animal")), 800], ["HANDLER", nombre(val("handler")), 1270], ["SERVICE DOG TASK", val("task"), 1270]].forEach(([l, v, max], i) => {
       text(l, 672, 484 + i * 182, 40, 800, label);

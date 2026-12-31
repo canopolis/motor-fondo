@@ -4062,8 +4062,8 @@ function draw(){
   for(let y=-30;y<H+30;y+=17){x.beginPath();for(let i=0;i<=W+12;i+=12)x.lineTo(i,y+13*Math.sin(i/62+y/90)+7*Math.sin(i/170));x.stroke()}
   text(v('t1'),100,132,118,1490,{fill:v('t1').length>14});
   const lg=logo2===null?PERRO:logo2,lw=lg&&(lg.naturalWidth||lg.width),lh=lg&&(lg.naturalHeight||lg.height);
-  if(lw){const k=Math.min(290/lw,190/lh),a=lw*k,b=lh*k;
-    x.save();x.imageSmoothingQuality='high';x.drawImage(lg,1848-a/2,132-b/2,a,b);x.restore()}
+  if(lw){const k=Math.min(290/lw,300/lh),a=lw*k,b=lh*k;
+    x.save();x.imageSmoothingQuality='high';x.drawImage(lg,1848-a/2,b>190?37:132-b/2,a,b);x.restore()}
   marco=[P.x,P.y,P.w,P.h];
   if(img.naturalWidth){
     const f=medir(img,P.x,P.y,P.w,P.h),z=+v('zoom'),[X,Y,A,B]=marco=f.marco;

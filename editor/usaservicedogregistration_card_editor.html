@@ -439,6 +439,10 @@
 <div role="radiogroup" aria-label="Intensidad del logo trasero" style="margin:10px 0"><div style="font-size:13px;margin-bottom:6px;color:#44546a">Intensidad del logo</div><div style="display:flex;gap:22px"><label style="display:flex;align-items:center;gap:6px;margin:0;width:auto"><input type="radio" name="fuerza2" value="25" style="width:auto;margin:0">25%</label><label style="display:flex;align-items:center;gap:6px;margin:0;width:auto"><input type="radio" name="fuerza2" value="30" style="width:auto;margin:0">30%</label><label style="display:flex;align-items:center;gap:6px;margin:0;width:auto"><input type="radio" name="fuerza2" value="35" style="width:auto;margin:0" checked>35%</label></div></div>
 <button type="button" class="remove-btn" id="logo2Del">✕ Quitar logo trasero</button>
 <button type="button" class="remove-btn" id="logo2Orig">↺ Volver al logo original</button>
+<h2>Logo de arriba (estrella roja)</h2>
+<label>Cambiar logo de arriba<input id="star2" type="file" accept="image/*"></label>
+<button type="button" class="remove-btn" id="star2Del">✕ Quitar logo de arriba</button>
+<button type="button" class="remove-btn" id="star2Orig">↺ Volver a la estrella original</button>
 <h2>Textos fijos</h2>
 <label>Título<input id="t1" value="CERTIFIED SERVICE ANIMAL"></label>
 <label>Rótulo 1<input id="l1" readonly value="NAME"></label>
@@ -4037,6 +4041,7 @@ var qrcode = function() {
 const ICONS={"city": [576, 512, "M320 0c-35.3 0-64 28.7-64 64l0 32-48 0 0-72c0-13.3-10.7-24-24-24s-24 10.7-24 24l0 72-64 0 0-72C96 10.7 85.3 0 72 0S48 10.7 48 24l0 74c-27.6 7.1-48 32.2-48 62L0 448c0 35.3 28.7 64 64 64l448 0c35.3 0 64-28.7 64-64l0-192c0-35.3-28.7-64-64-64l-64 0 0-128c0-35.3-28.7-64-64-64L320 0zm64 112l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16zm-16 80c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0zm16 112l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16zm112-16c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0zM256 304l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16zM240 192c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0zM128 304l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16zM112 192c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0z"], "plane": [576, 512, "M520 200c30.9 0 56 25.1 56 56s-25.1 56-56 56l-127.3 0-159.2 173.6c-6.1 6.6-14.6 10.4-23.6 10.4l-43.7 0c-10.9 0-18.6-10.7-15.2-21.1l54.3-162.9-99.7 0-52.8 66c-3 3.8-7.6 6-12.5 6l-19.8 0c-10.4 0-18-9.8-15.5-19.9L32 256 5 147.9C2.4 137.8 10.1 128 20.5 128l19.8 0c4.9 0 9.5 2.2 12.5 6l52.8 66 99.7 0-54.3-162.9C147.6 26.7 155.3 16 166.2 16l43.7 0c9 0 17.5 3.8 23.6 10.4L392.7 200 520 200z"], "train": [384, 512, "M0 96C0 43 43 0 96 0L288 0c53 0 96 43 96 96l0 256c0 40.1-24.6 74.5-59.5 88.8l53.9 63.7c8.6 10.1 7.3 25.3-2.8 33.8s-25.3 7.3-33.8-2.8l-74-87.5-151.3 0-74 87.5c-8.6 10.1-23.7 11.4-33.8 2.8s-11.4-23.7-2.8-33.8l53.9-63.7C24.6 426.5 0 392.1 0 352L0 96zm64 32l0 96c0 17.7 14.3 32 32 32l192 0c17.7 0 32-14.3 32-32l0-96c0-17.7-14.3-32-32-32L96 96c-17.7 0-32 14.3-32 32zM192 384a32 32 0 1 0 0-64 32 32 0 1 0 0 64z"], "bed": [576, 512, "M32 32c17.7 0 32 14.3 32 32l0 224 224 0 0-128c0-17.7 14.3-32 32-32l160 0c53 0 96 43 96 96l0 224c0 17.7-14.3 32-32 32s-32-14.3-32-32l0-64-448 0 0 64c0 17.7-14.3 32-32 32S0 465.7 0 448L0 64C0 46.3 14.3 32 32 32zm80 160a64 64 0 1 1 128 0 64 64 0 1 1 -128 0z"], "anchor": [576, 512, "M288 64a32 32 0 1 0 0 64 32 32 0 1 0 0-64zM192 96c0-53 43-96 96-96s96 43 96 96c0 41.8-26.7 77.4-64 90.5l0 257.9c62.9-14.3 110.2-69.7 111.9-136.5l-16.1 14.1c-10 8.7-25.1 7.7-33.9-2.3s-7.7-25.1 2.3-33.9l64-56c9-7.9 22.6-7.9 31.6 0l64 56c10 8.7 11 23.9 2.3 33.9s-23.9 11-33.9 2.3L496 307.9C493.9 421 401.6 512 288 512S82.1 421 80 307.9L63.8 322.1c-10 8.7-25.1 7.7-33.9-2.3s-7.7-25.1 2.3-33.9l64-56c9-7.9 22.6-7.9 31.6 0l64 56c10 8.7 11 23.9 2.3 33.9s-23.9 11-33.9 2.3l-16.1-14.1c1.8 66.8 49.1 122.2 111.9 136.5l0-257.9c-37.3-13.2-64-48.7-64-90.5z"], "utensils": [512, 512, "M63.9 14.4C63.1 6.2 56.2 0 48 0s-15.1 6.2-16 14.3L17.9 149.7c-1.3 6-1.9 12.1-1.9 18.2 0 45.9 35.1 83.6 80 87.7L96 480c0 17.7 14.3 32 32 32s32-14.3 32-32l0-224.4c44.9-4.1 80-41.8 80-87.7 0-6.1-.6-12.2-1.9-18.2L223.9 14.3C223.1 6.2 216.2 0 208 0s-15.1 6.2-15.9 14.4L178.5 149.9c-.6 5.7-5.4 10.1-11.1 10.1-5.8 0-10.6-4.4-11.2-10.2L143.9 14.6C143.2 6.3 136.3 0 128 0s-15.2 6.3-15.9 14.6L99.8 149.8c-.5 5.8-5.4 10.2-11.2 10.2-5.8 0-10.6-4.4-11.1-10.1L63.9 14.4zM448 0C432 0 320 32 320 176l0 112c0 35.3 28.7 64 64 64l32 0 0 128c0 17.7 14.3 32 32 32s32-14.3 32-32l0-448c0-17.7-14.3-32-32-32z"], "staff-snake": [448, 512, "M192 32l0-32c0-17.7 14.3-32 32-32s32 14.3 32 32l0 32 64 0c53 0 96 43 96 96s-43 96-96 96l-16 0 0-64 16 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-64 0 0 192 32 0c53 0 96 43 96 96 0 47.6-34.6 87.1-80 94.7l0-67c9.6-5.5 16-15.9 16-27.7 0-17.7-14.3-32-32-32l-32 0 0 160c0 17.7-14.3 32-32 32s-32-14.3-32-32l0-32-32 0c-17.7 0-32-14.3-32-32s14.3-32 32-32l32 0 0-64-32 0c-53 0-96-43-96-96 0-47.6 34.6-87.1 80-94.7l0 67c-9.6 5.5-16 15.9-16 27.7 0 17.7 14.3 32 32 32l32 0 0-192-72.6 0c-11.1 19.1-31.7 32-55.4 32l-16 0C21.5 128 0 106.5 0 80S21.5 32 48 32l144 0z"]};
 const $=i=>document.getElementById(i),c=$('c'),x=c.getContext('2d'),W=2026,H=1276;
 const P={x:100,y:325,w:586,h:650};let marco=[P.x,P.y,P.w,P.h]; // P: espacio para la foto; marco: el que toma la forma de la foto
+let estrella=null; // logo de arriba a la derecha, con los mismos tres casos que sello
 let sello=null; // logo trasero. null: el original; false: ninguno; imagen: el del usuario
 const fuerza=()=>+document.querySelector('[name=fuerza2]:checked').value; // 25, 30 o 35
 let img=new Image(),ox=0,oy=0,cut=false; // cut: la foto ya no tiene fondo
@@ -4080,9 +4085,11 @@ function draw(){
   x.strokeStyle='#dfe1e1';x.lineWidth=3;
   for(let y=-30;y<H+30;y+=17){x.beginPath();for(let i=0;i<=W+12;i+=12)x.lineTo(i,y+13*Math.sin(i/62+y/90)+7*Math.sin(i/170));x.stroke()}
   text(v('t1'),100,132,118,1490,{fill:v('t1').length>14});
-  x.fillStyle='#d8202a';x.save();x.translate(1848,132);
-  for(let i=0;i<3;i++){x.fillRect(-26,-88,52,176);x.rotate(Math.PI/3)}x.restore();
-  icon('staff-snake',1848,132,118,'#fff');
+  if(estrella===null){x.fillStyle='#d8202a';x.save();x.translate(1848,132);
+    for(let i=0;i<3;i++){x.fillRect(-26,-88,52,176);x.rotate(Math.PI/3)}x.restore();
+    icon('staff-snake',1848,132,118,'#fff')}
+  else if(estrella){const k=Math.min(290/estrella.width,190/estrella.height),a=estrella.width*k,b=estrella.height*k;
+    x.save();x.imageSmoothingQuality='high';x.drawImage(estrella,1848-a/2,132-b/2,a,b);x.restore()}
   if(sello===null)seal(1126,650,325);
   else if(sello){ // mismo lugar y tamaño que el original; con 'multiply' un fondo blanco no se ve
     const k=650/Math.max(sello.width,sello.height),a=sello.width*k,b=sello.height*k;
@@ -4126,6 +4133,16 @@ $('logo2').onchange=e=>{const f=e.target.files[0];if(!f)return;const n=new Image
   n.onerror=()=>{URL.revokeObjectURL(u);e.target.value='';$('msg').textContent='No se pudo abrir ese logo. Usa PNG o JPG.'};n.src=u};
 $('logo2Del').onclick=()=>{$('logo2').value='';ponerLogo(false)};
 $('logo2Orig').onclick=()=>{$('logo2').value='';ponerLogo(null)};
+// Logo de arriba: igual, con su propia memoria
+const GE='carnet2_estrella';let estrellaTocada=false;
+function ponerEstrella(n){estrellaTocada=true;estrella=n;$('msg').textContent='';draw();
+  try{if(n===null)localStorage.removeItem(GE);else localStorage.setItem(GE,n?n.toDataURL('image/png'):'no')}
+  catch(e){try{localStorage.removeItem(GE)}catch(_){}$('msg').textContent='El logo es muy grande y no se pudo guardar para la próxima vez.'}}
+$('star2').onchange=e=>{const f=e.target.files[0];if(!f)return;const n=new Image(),u=URL.createObjectURL(f);
+  n.onload=()=>{ponerEstrella(onCanvas(n,600));URL.revokeObjectURL(u)};
+  n.onerror=()=>{URL.revokeObjectURL(u);e.target.value='';$('msg').textContent='No se pudo abrir ese logo. Usa PNG o JPG.'};n.src=u};
+$('star2Del').onclick=()=>{$('star2').value='';ponerEstrella(false)};
+$('star2Orig').onclick=()=>{$('star2').value='';ponerEstrella(null)};
 let drag=null;
 const pos=e=>{const b=c.getBoundingClientRect(),k=W/b.width;return[(e.clientX-b.left)*k,(e.clientY-b.top)*k]};
 const inside=([a,b])=>a>marco[0]&&a<marco[0]+marco[2]&&b>marco[1]&&b<marco[1]+marco[3];
@@ -4152,6 +4169,9 @@ async function restaurar(){
   try{const g=localStorage.getItem(GL);
     if(g==='no'){sello=false;draw()}
     else if(g){const n=onCanvas(await loadImg(g),900);if(!logoTocado){sello=n;draw()}}}catch(e){}
+  try{const g=localStorage.getItem(GE);
+    if(g==='no'){estrella=false;draw()}
+    else if(g){const n=onCanvas(await loadImg(g),600);if(!estrellaTocada){estrella=n;draw()}}}catch(e){}
   if(t&&f)try{const n=await loadImg(f);
     if(!img.naturalWidth){img=n;cut=!!t.cut;$('zoom').value=t.zoom;ox=t.ox;oy=t.oy;draw();
       if(!cut){if(t.ocupado)quitar();else aviso('',false,true)}}}catch(e){}

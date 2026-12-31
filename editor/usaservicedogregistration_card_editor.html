@@ -488,8 +488,11 @@ PUBLIC PLACES.</textarea></label>
 <div class="datos">
 <h2>Datos</h2>
 <label>Nombre del animal<input id="w_animal" value="Tucker"></label>
+<label>Breed<input id="w_breed" placeholder="German Shepherd"></label>
+<label class="dos"><input id="w_useChip" type="checkbox" role="switch"><span>Microchip</span></label>
+<label id="w_chipRow" hidden>Número de microchip<input id="w_chip" inputmode="numeric" autocomplete="off" placeholder="15 dígitos"></label>
 <label>Handler<input id="w_handler" value="Olivia Smith"></label>
-<label>Service Dog Task<input id="w_task" value="Mobility Assistance"></label>
+<label>Task<input id="w_task" value="Mobility Assistance"></label>
 <label>Registration #<input id="w_id" value="123456789"></label>
 <label>Website<input id="w_web" value="www.usaservicedogregistration.com"></label>
 <h2>Foto</h2>
@@ -1517,7 +1520,7 @@ function carnetPropio({ n: num, pre, TEXTS, CHECKS, KEY, DB, dibujo, alMostrar }
   window.addEventListener("load", async () => {
     try {
       const t = JSON.parse(localStorage.getItem(KEY));
-      if (t) { TEXTS.forEach(id => { if (t[id] !== undefined) $(id).value = t[id]; }); CHECKS.forEach(id => { $(id).checked = t[id] !== false; }); }
+      if (t) { TEXTS.forEach(id => { if (t[id] !== undefined) $(id).value = t[id]; }); CHECKS.forEach(id => { if (t[id] !== undefined || id !== "useChip") $(id).checked = t[id] !== false; }); }
     } catch (e) {}
     ready = true; show();
     try {
@@ -1626,8 +1629,9 @@ window.carnet3 = (() => {
 // ── Carnet Service Dog vino ──
 window.carnet4 = carnetPropio({
   n: "4", pre: "w_", KEY: "carnet_vino_textos", DB: "carnet_vino",
-  TEXTS: ["animal", "handler", "task", "id", "web", "qr"], CHECKS: [],
-  dibujo({ val, x, text, contain, qr, nombre, photo, logo, final }) {
+  TEXTS: ["animal", "breed", "chip", "handler", "task", "id", "web", "qr"], CHECKS: ["useChip"],
+  alMostrar($) { $("chipRow").hidden = !$("useChip").checked; },
+  dibujo({ $, val, x, text, contain, qr, nombre, photo, logo, final }) {
     const WINE = "#7a1f36", label = { bold: 1, color: WINE }, value = { bold: 1, name: 1, color: "#0e0e0e" }, hint = { bold: 1, center: 1, color: "#999" };
     x.fillStyle = "#fff"; x.fillRect(0, 0, 2026, 1276);
     if (logo) contain(logo, 166, 47, 350, 350);
@@ -1642,9 +1646,14 @@ window.carnet4 = carnetPropio({
     if (!photo && !final) { x.fillStyle = "#eadfe2"; x.fillRect(166, 440, 450, 540); }
     if (photo) encuadrar(x, photo, 166, 440, 450, 540);
     else if (!final) text("ANIMAL PHOTO", 391, 724, 40, 400, hint);
-    [["SERVICE DOG", nombre(val("animal")), 800], ["HANDLER", nombre(val("handler")), 1270], ["SERVICE DOG TASK", val("task"), 1270]].forEach(([l, v, max], i) => {
-      text(l, 672, 484 + i * 182, 40, 800, label);
-      text(v, 672, 568 + i * 182, 78, max, value);
+    const chip = $("useChip").checked, filas = [["ANIMAL NAME", nombre(val("animal"))], ["BREED", val("breed")]];
+    if (chip) filas.push(["MICROCHIP", val("chip")]);
+    filas.push(["HANDLER", nombre(val("handler"))], ["TASK", val("task")]);
+    const [y0, paso, baja, tl, tv] = chip ? [466, 122, 58, 32, 60] : [470, 152, 68, 36, 70];
+    filas.forEach(([l, v], i) => {
+      const y = y0 + i * paso, max = y - tl < 580 ? 790 : 1270; // las de arriba no llegan al Registration #
+      text(l, 672, y, tl, 790, label);
+      text(v, 672, y + baja, tv, max, value);
     });
     x.fillStyle = WINE; x.fillRect(78, 1046, 1870, 8);
     text(val("web"), 166, 1192, 84, 1782, label);

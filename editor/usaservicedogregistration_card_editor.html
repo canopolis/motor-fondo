@@ -1530,6 +1530,42 @@ function carnetPropio({ n: num, pre, TEXTS, CHECKS, KEY, DB, dibujo, alMostrar }
 }
 
 // ── Carnet vertical. Iconos: Font Awesome Free, CC BY 4.0, fontawesome.com ──
+// ── Encuadre de la foto en los carnets 2, 3, 4 y 5 ──
+// Zona de la foto que ocupa el animal, sin el vacío que deja el fondo quitado
+const vistas = new WeakMap();
+function animal(img) {
+  if (vistas.has(img)) return vistas.get(img);
+  const W = img.naturalWidth, H = img.naturalHeight, e = Math.min(1, 600 / Math.max(W, H)), w = Math.max(1, Math.round(W * e)), h = Math.max(1, Math.round(H * e));
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const g = c.getContext("2d"); g.drawImage(img, 0, 0, w, h);
+  const d = g.getImageData(0, 0, w, h).data;
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (d[(j * w + i) * 4 + 3] > 20) { x0 = Math.min(x0, i); x1 = Math.max(x1, i); y0 = Math.min(y0, j); y1 = Math.max(y1, j); }
+  let r = { x: 0, y: 0, w: W, h: H };
+  if (x1 >= 0) { // un punto de más por cada lado, para no perder nada al reducir
+    const X = Math.max(0, (x0 - 1) / e), Y = Math.max(0, (y0 - 1) / e);
+    r = { x: X, y: Y, w: Math.min(W, (x1 + 2) / e) - X, h: Math.min(H, (y1 + 2) / e) - Y };
+  }
+  vistas.set(img, r); return r;
+}
+// El marco toma la forma de la foto: el animal sale completo, sin cortes y sin huecos blancos.
+// Donde la foto ya venía cortada, el animal llega hasta la línea del marco
+function medir(img, bx, by, bw, bh) {
+  const a = animal(img), W = img.naturalWidth, H = img.naturalHeight, M = 14;
+  const izq = a.x > 1 ? M : 0, der = a.x + a.w < W - 1 ? M : 0, arr = a.y > 1 ? M : 0, aba = a.y + a.h < H - 1 ? M : 0;
+  const k = Math.min((bw - izq - der) / a.w, (bh - arr - aba) / a.h), w = a.w * k, h = a.h * k;
+  const mw = w + izq + der, mh = h + arr + aba, mx = bx + (bw - mw) / 2, my = by + (bh - mh) / 2;
+  return { a, x: mx + izq, y: my + arr, w, h, marco: [mx, my, mw, mh] };
+}
+// Dibuja la foto, con color de fondo si se le da, y devuelve el marco
+function encuadrar(x, img, bx, by, bw, bh, fondo) {
+  const m = medir(img, bx, by, bw, bh);
+  if (fondo) { x.fillStyle = fondo; x.fillRect(...m.marco); }
+  x.imageSmoothingQuality = "high";
+  x.drawImage(img, m.a.x, m.a.y, m.a.w, m.a.h, m.x, m.y, m.w, m.h);
+  return m.marco;
+}
+
 const ICONS = {"utensils": [512, 512, "M63.9 14.4C63.1 6.2 56.2 0 48 0s-15.1 6.2-16 14.3L17.9 149.7c-1.3 6-1.9 12.1-1.9 18.2 0 45.9 35.1 83.6 80 87.7L96 480c0 17.7 14.3 32 32 32s32-14.3 32-32l0-224.4c44.9-4.1 80-41.8 80-87.7 0-6.1-.6-12.2-1.9-18.2L223.9 14.3C223.1 6.2 216.2 0 208 0s-15.1 6.2-15.9 14.4L178.5 149.9c-.6 5.7-5.4 10.1-11.1 10.1-5.8 0-10.6-4.4-11.2-10.2L143.9 14.6C143.2 6.3 136.3 0 128 0s-15.2 6.3-15.9 14.6L99.8 149.8c-.5 5.8-5.4 10.2-11.2 10.2-5.8 0-10.6-4.4-11.1-10.1L63.9 14.4zM448 0C432 0 320 32 320 176l0 112c0 35.3 28.7 64 64 64l32 0 0 128c0 17.7 14.3 32 32 32s32-14.3 32-32l0-448c0-17.7-14.3-32-32-32z"], "plane": [576, 512, "M520 200c30.9 0 56 25.1 56 56s-25.1 56-56 56l-127.3 0-159.2 173.6c-6.1 6.6-14.6 10.4-23.6 10.4l-43.7 0c-10.9 0-18.6-10.7-15.2-21.1l54.3-162.9-99.7 0-52.8 66c-3 3.8-7.6 6-12.5 6l-19.8 0c-10.4 0-18-9.8-15.5-19.9L32 256 5 147.9C2.4 137.8 10.1 128 20.5 128l19.8 0c4.9 0 9.5 2.2 12.5 6l52.8 66 99.7 0-54.3-162.9C147.6 26.7 155.3 16 166.2 16l43.7 0c9 0 17.5 3.8 23.6 10.4L392.7 200 520 200z"], "bed": [576, 512, "M32 32c17.7 0 32 14.3 32 32l0 224 224 0 0-128c0-17.7 14.3-32 32-32l160 0c53 0 96 43 96 96l0 224c0 17.7-14.3 32-32 32s-32-14.3-32-32l0-64-448 0 0 64c0 17.7-14.3 32-32 32S0 465.7 0 448L0 64C0 46.3 14.3 32 32 32zm80 160a64 64 0 1 1 128 0 64 64 0 1 1 -128 0z"], "train": [384, 512, "M0 96C0 43 43 0 96 0L288 0c53 0 96 43 96 96l0 256c0 40.1-24.6 74.5-59.5 88.8l53.9 63.7c8.6 10.1 7.3 25.3-2.8 33.8s-25.3 7.3-33.8-2.8l-74-87.5-151.3 0-74 87.5c-8.6 10.1-23.7 11.4-33.8 2.8s-11.4-23.7-2.8-33.8l53.9-63.7C24.6 426.5 0 392.1 0 352L0 96zm64 32l0 96c0 17.7 14.3 32 32 32l192 0c17.7 0 32-14.3 32-32l0-96c0-17.7-14.3-32-32-32L96 96c-17.7 0-32 14.3-32 32zM192 384a32 32 0 1 0 0-64 32 32 0 1 0 0 64z"], "ship": [640, 512, "M272 0c-26.5 0-48 21.5-48 48l0 16-16 0c-44.2 0-80 35.8-80 80l0 108.8-21.6 8.6c-14.8 5.9-22.5 22.4-17.4 37.5 10.4 31.3 26.8 59.3 47.7 83.1 20.1-9.2 41.7-13.9 63.3-14 33.1-.2 66.3 10.2 94.4 31.4l1.6 1.2 0-215-104 41.6 0-83.2c0-8.8 7.2-16 16-16l224 0c8.8 0 16 7.2 16 16l0 83.2-104-41.6 0 215 1.6-1.2c27.5-20.7 59.9-31.2 92.4-31.4 22.3-.1 44.6 4.5 65.3 14 20.9-23.7 37.3-51.8 47.7-83.1 5-15.2-2.6-31.6-17.4-37.5L512 252.8 512 144c0-44.2-35.8-80-80-80l-16 0 0-16c0-26.5-21.5-48-48-48L272 0zM403.4 476.1c21.3-16.1 49.9-16.1 71.2 0 19 14.4 41.9 28.2 67.2 33.3 26.5 5.4 54.3 .8 80.7-19.1 10.6-8 12.7-23 4.7-33.6s-23-12.7-33.6-4.7c-14.9 11.2-28.6 13.1-42.3 10.3-14.9-3-30.9-11.9-47.8-24.6-38.4-29-90.5-29-129 0-24 18.1-40.7 26.3-54.5 26.3s-30.5-8.2-54.5-26.3c-38.4-29-90.5-29-129 0-21.6 16.3-41.3 25.8-58.9 25.7-9.6-.1-19.9-3-31.2-11.5-10.6-8-25.6-5.9-33.6 4.7S7 482.3 17.6 490.3c19.1 14.4 39.4 21 59.8 21.1 33.9 .2 64.3-17.4 88.1-35.3 21.3-16.1 49.9-16.1 71.2 0 24.2 18.3 52.3 35.9 83.4 35.9s59.1-17.7 83.4-35.9z"], "city": [576, 512, "M320 0c-35.3 0-64 28.7-64 64l0 32-48 0 0-72c0-13.3-10.7-24-24-24s-24 10.7-24 24l0 72-64 0 0-72C96 10.7 85.3 0 72 0S48 10.7 48 24l0 74c-27.6 7.1-48 32.2-48 62L0 448c0 35.3 28.7 64 64 64l448 0c35.3 0 64-28.7 64-64l0-192c0-35.3-28.7-64-64-64l-64 0 0-128c0-35.3-28.7-64-64-64L320 0zm64 112l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16zm-16 80c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0zm16 112l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16zm112-16c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0zM256 304l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16zM240 192c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0zM128 304l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16zM112 192c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0z"]};
 window.carnet3 = (() => {
   const W = 1276, H = 2026, RED = "#e63323", GRAY = "#666", LEFT = 32, COL = 600, BOX = { x: 656, y: 470, w: 612, h: 820 };
@@ -1545,7 +1581,7 @@ window.carnet3 = (() => {
     text($("title").value.toUpperCase(), 638, 266, 124, 1212, { bold: 1, center: 1, color: RED });
     text("Under the ADA, service dogs are generally", 638, 350, 54, 1200, mid);
     text("allowed in all areas open to the public.", 638, 422, 54, 1200, mid);
-    if (photo) contain(photo, BOX.x, BOX.y, BOX.w, BOX.h, true);
+    if (photo) encuadrar(x, photo, BOX.x, BOX.y, BOX.w, BOX.h);
     else if (!final) text("ANIMAL PHOTO", BOX.x + BOX.w / 2, BOX.y + BOX.h / 2, 48, BOX.w, { bold: 1, center: 1, color: "#999" });
     text("Animal's Name:", LEFT, 522, 48, COL, { color: GRAY });
     text(nombre(val("animal")), LEFT, 612, 84, COL, { bold: 1, name: 1 });
@@ -1600,8 +1636,8 @@ window.carnet4 = carnetPropio({
     qr(1548, 78, 340, true);
     text("REGISTRATION #", 1718, 478, 49, 460, { ...label, center: 1 });
     text(val("id"), 1718, 562, 80, 460, { ...value, center: 1 });
-    if (photo || !final) { x.fillStyle = "#eadfe2"; x.fillRect(166, 440, 450, 540); }
-    if (photo) contain(photo, 166, 465, 450, 515, true);
+    if (!photo && !final) { x.fillStyle = "#eadfe2"; x.fillRect(166, 440, 450, 540); }
+    if (photo) encuadrar(x, photo, 166, 440, 450, 540, "#eadfe2");
     else if (!final) text("ANIMAL PHOTO", 391, 724, 40, 400, hint);
     [["SERVICE DOG", nombre(val("animal")), 800], ["HANDLER", nombre(val("handler")), 1270], ["SERVICE DOG TASK", val("task"), 1270]].forEach(([l, v, max], i) => {
       text(l, 672, 484 + i * 182, 40, 800, label);
@@ -1629,34 +1665,6 @@ window.carnet5 = (() => {
       X += t[0];
     }
     return "";
-  }
-  // Zona de la foto que ocupa el animal, sin el vacío que deja el fondo quitado
-  const vistas = new WeakMap();
-  function animal(img) {
-    if (vistas.has(img)) return vistas.get(img);
-    const W = img.naturalWidth, H = img.naturalHeight, e = Math.min(1, 600 / Math.max(W, H)), w = Math.max(1, Math.round(W * e)), h = Math.max(1, Math.round(H * e));
-    const c = document.createElement("canvas"); c.width = w; c.height = h;
-    const g = c.getContext("2d"); g.drawImage(img, 0, 0, w, h);
-    const d = g.getImageData(0, 0, w, h).data;
-    let x0 = w, y0 = h, x1 = -1, y1 = -1;
-    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (d[(j * w + i) * 4 + 3] > 20) { x0 = Math.min(x0, i); x1 = Math.max(x1, i); y0 = Math.min(y0, j); y1 = Math.max(y1, j); }
-    let r = { x: 0, y: 0, w: W, h: H };
-    if (x1 >= 0) { // un punto de más por cada lado, para no perder nada al reducir
-      const X = Math.max(0, (x0 - 1) / e), Y = Math.max(0, (y0 - 1) / e);
-      r = { x: X, y: Y, w: Math.min(W, (x1 + 2) / e) - X, h: Math.min(H, (y1 + 2) / e) - Y };
-    }
-    vistas.set(img, r); return r;
-  }
-  // El marco toma la forma de la foto: el animal sale completo, sin cortes y sin huecos blancos.
-  // Devuelve el marco. Donde la foto ya venía cortada, el animal llega hasta la línea del marco
-  function encuadrar(x, img, bx, by, bw, bh) {
-    const a = animal(img), W = img.naturalWidth, H = img.naturalHeight, M = 14;
-    const izq = a.x > 1 ? M : 0, der = a.x + a.w < W - 1 ? M : 0, arr = a.y > 1 ? M : 0, aba = a.y + a.h < H - 1 ? M : 0;
-    const k = Math.min((bw - izq - der) / a.w, (bh - arr - aba) / a.h), w = a.w * k, h = a.h * k;
-    const mw = w + izq + der, mh = h + arr + aba, mx = bx + (bw - mw) / 2, my = by + (bh - mh) / 2;
-    x.imageSmoothingQuality = "high";
-    x.drawImage(img, a.x, a.y, a.w, a.h, mx + izq, my + arr, w, h);
-    return [mx, my, mw, mh];
   }
   return carnetPropio({
     n: "5", pre: "s_", KEY: "carnet_azul_textos", DB: "carnet_azul",
@@ -4023,7 +4031,7 @@ var qrcode = function() {
 (() => {/* Iconos: Font Awesome Free, CC BY 4.0, fontawesome.com. QR: qrcode-generator, MIT, Kazuhiko Arase */
 const ICONS={"city": [576, 512, "M320 0c-35.3 0-64 28.7-64 64l0 32-48 0 0-72c0-13.3-10.7-24-24-24s-24 10.7-24 24l0 72-64 0 0-72C96 10.7 85.3 0 72 0S48 10.7 48 24l0 74c-27.6 7.1-48 32.2-48 62L0 448c0 35.3 28.7 64 64 64l448 0c35.3 0 64-28.7 64-64l0-192c0-35.3-28.7-64-64-64l-64 0 0-128c0-35.3-28.7-64-64-64L320 0zm64 112l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16zm-16 80c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0zm16 112l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16zm112-16c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0zM256 304l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16zM240 192c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0zM128 304l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0c8.8 0 16 7.2 16 16zM112 192c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-32 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16l32 0z"], "plane": [576, 512, "M520 200c30.9 0 56 25.1 56 56s-25.1 56-56 56l-127.3 0-159.2 173.6c-6.1 6.6-14.6 10.4-23.6 10.4l-43.7 0c-10.9 0-18.6-10.7-15.2-21.1l54.3-162.9-99.7 0-52.8 66c-3 3.8-7.6 6-12.5 6l-19.8 0c-10.4 0-18-9.8-15.5-19.9L32 256 5 147.9C2.4 137.8 10.1 128 20.5 128l19.8 0c4.9 0 9.5 2.2 12.5 6l52.8 66 99.7 0-54.3-162.9C147.6 26.7 155.3 16 166.2 16l43.7 0c9 0 17.5 3.8 23.6 10.4L392.7 200 520 200z"], "train": [384, 512, "M0 96C0 43 43 0 96 0L288 0c53 0 96 43 96 96l0 256c0 40.1-24.6 74.5-59.5 88.8l53.9 63.7c8.6 10.1 7.3 25.3-2.8 33.8s-25.3 7.3-33.8-2.8l-74-87.5-151.3 0-74 87.5c-8.6 10.1-23.7 11.4-33.8 2.8s-11.4-23.7-2.8-33.8l53.9-63.7C24.6 426.5 0 392.1 0 352L0 96zm64 32l0 96c0 17.7 14.3 32 32 32l192 0c17.7 0 32-14.3 32-32l0-96c0-17.7-14.3-32-32-32L96 96c-17.7 0-32 14.3-32 32zM192 384a32 32 0 1 0 0-64 32 32 0 1 0 0 64z"], "bed": [576, 512, "M32 32c17.7 0 32 14.3 32 32l0 224 224 0 0-128c0-17.7 14.3-32 32-32l160 0c53 0 96 43 96 96l0 224c0 17.7-14.3 32-32 32s-32-14.3-32-32l0-64-448 0 0 64c0 17.7-14.3 32-32 32S0 465.7 0 448L0 64C0 46.3 14.3 32 32 32zm80 160a64 64 0 1 1 128 0 64 64 0 1 1 -128 0z"], "anchor": [576, 512, "M288 64a32 32 0 1 0 0 64 32 32 0 1 0 0-64zM192 96c0-53 43-96 96-96s96 43 96 96c0 41.8-26.7 77.4-64 90.5l0 257.9c62.9-14.3 110.2-69.7 111.9-136.5l-16.1 14.1c-10 8.7-25.1 7.7-33.9-2.3s-7.7-25.1 2.3-33.9l64-56c9-7.9 22.6-7.9 31.6 0l64 56c10 8.7 11 23.9 2.3 33.9s-23.9 11-33.9 2.3L496 307.9C493.9 421 401.6 512 288 512S82.1 421 80 307.9L63.8 322.1c-10 8.7-25.1 7.7-33.9-2.3s-7.7-25.1 2.3-33.9l64-56c9-7.9 22.6-7.9 31.6 0l64 56c10 8.7 11 23.9 2.3 33.9s-23.9 11-33.9 2.3l-16.1-14.1c1.8 66.8 49.1 122.2 111.9 136.5l0-257.9c-37.3-13.2-64-48.7-64-90.5z"], "utensils": [512, 512, "M63.9 14.4C63.1 6.2 56.2 0 48 0s-15.1 6.2-16 14.3L17.9 149.7c-1.3 6-1.9 12.1-1.9 18.2 0 45.9 35.1 83.6 80 87.7L96 480c0 17.7 14.3 32 32 32s32-14.3 32-32l0-224.4c44.9-4.1 80-41.8 80-87.7 0-6.1-.6-12.2-1.9-18.2L223.9 14.3C223.1 6.2 216.2 0 208 0s-15.1 6.2-15.9 14.4L178.5 149.9c-.6 5.7-5.4 10.1-11.1 10.1-5.8 0-10.6-4.4-11.2-10.2L143.9 14.6C143.2 6.3 136.3 0 128 0s-15.2 6.3-15.9 14.6L99.8 149.8c-.5 5.8-5.4 10.2-11.2 10.2-5.8 0-10.6-4.4-11.1-10.1L63.9 14.4zM448 0C432 0 320 32 320 176l0 112c0 35.3 28.7 64 64 64l32 0 0 128c0 17.7 14.3 32 32 32s32-14.3 32-32l0-448c0-17.7-14.3-32-32-32z"], "staff-snake": [448, 512, "M192 32l0-32c0-17.7 14.3-32 32-32s32 14.3 32 32l0 32 64 0c53 0 96 43 96 96s-43 96-96 96l-16 0 0-64 16 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-64 0 0 192 32 0c53 0 96 43 96 96 0 47.6-34.6 87.1-80 94.7l0-67c9.6-5.5 16-15.9 16-27.7 0-17.7-14.3-32-32-32l-32 0 0 160c0 17.7-14.3 32-32 32s-32-14.3-32-32l0-32-32 0c-17.7 0-32-14.3-32-32s14.3-32 32-32l32 0 0-64-32 0c-53 0-96-43-96-96 0-47.6 34.6-87.1 80-94.7l0 67c-9.6 5.5-16 15.9-16 27.7 0 17.7 14.3 32 32 32l32 0 0-192-72.6 0c-11.1 19.1-31.7 32-55.4 32l-16 0C21.5 128 0 106.5 0 80S21.5 32 48 32l144 0z"]};
 const $=i=>document.getElementById(i),c=$('c'),x=c.getContext('2d'),W=2026,H=1276;
-const P={x:100,y:325,w:586,h:650};
+const P={x:100,y:325,w:586,h:650};let marco=[P.x,P.y,P.w,P.h]; // P: espacio para la foto; marco: el que toma la forma de la foto
 let img=new Image(),ox=0,oy=0,cut=false; // cut: la foto ya no tiene fondo
 const v=i=>$(i).value;
 const nombre=s=>s.toLocaleLowerCase('es').replace(/(^|[\s\-'’.])(\p{L})/gu,(m,a,b)=>a+b.toLocaleUpperCase('es'));
@@ -4069,14 +4077,17 @@ function draw(){
   for(let i=0;i<3;i++){x.fillRect(-26,-88,52,176);x.rotate(Math.PI/3)}x.restore();
   icon('staff-snake',1848,132,118,'#fff');
   seal(1126,650,325);
+  marco=[P.x,P.y,P.w,P.h];
   if(img.naturalWidth){
-    const k=Math[cut?'min':'max'](P.w/img.naturalWidth,P.h/img.naturalHeight)*v('zoom'),w=img.naturalWidth*k,h=img.naturalHeight*k;
-    const mx=(w-P.w)/2,my=(h-P.h)/2,ax=Math.abs(mx),ay=Math.abs(my);ox=Math.max(-ax,Math.min(ax,ox));oy=Math.max(-ay,Math.min(ay,oy));
-    x.save();x.beginPath();x.rect(P.x,P.y,P.w,P.h);x.clip();if(!cut){x.fillStyle='#fff';x.fillRect(P.x,P.y,P.w,P.h)} // sin fondo se ve el del carnet
-    x.drawImage(img,P.x-mx+ox,P.y-my+oy,w,h);x.restore();
+    const f=medir(img,P.x,P.y,P.w,P.h),z=+v('zoom'),[X,Y,A,B]=marco=f.marco;
+    const ax=A*Math.max(0,z-1)/2,ay=B*Math.max(0,z-1)/2;ox=Math.max(-ax,Math.min(ax,ox));oy=Math.max(-ay,Math.min(ay,oy));
+    x.save();x.beginPath();x.rect(X,Y,A,B);x.clip();if(!cut){x.fillStyle='#fff';x.fillRect(X,Y,A,B)} // sin fondo se ve el del carnet
+    // el control de tamaño agranda desde el centro del marco, y el mouse mueve la foto
+    const cx=X+A/2,cy=Y+B/2;x.imageSmoothingQuality='high';
+    x.drawImage(img,f.a.x,f.a.y,f.a.w,f.a.h,cx+(f.x-cx)*z+ox,cy+(f.y-cy)*z+oy,f.w*z,f.h*z);x.restore();
   }
   else text('ANIMAL PHOTO',P.x+P.w/2,P.y+P.h/2+16,48,P.w-60,{center:1,color:'#999'});
-  x.strokeStyle='#111';x.lineWidth=6;x.strokeRect(P.x,P.y,P.w,P.h);
+  x.strokeStyle='#111';x.lineWidth=6;x.strokeRect(...marco);
   // sin microchip el carnet queda con cuatro datos, como siempre
   const chip=v('chip').trim(),filas=[[v('l1'),nombre(v('dog'))],[v('l2'),v('breed')],[v('l3'),nombre(v('handler'))],[v('l4'),v('type')]];
   if(chip)filas.splice(2,0,['MICROCHIP',chip]);
@@ -4097,7 +4108,7 @@ $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileRe
   r.onload=()=>{const n=new Image();n.onload=()=>{poner(n,false);quitar()};n.onerror=()=>{$('msg').textContent='No se pudo abrir esa foto. Usa JPG o PNG.'};n.src=r.result};r.readAsDataURL(f)};
 let drag=null;
 const pos=e=>{const b=c.getBoundingClientRect(),k=W/b.width;return[(e.clientX-b.left)*k,(e.clientY-b.top)*k]};
-const inside=([a,b])=>a>P.x&&a<P.x+P.w&&b>P.y&&b<P.y+P.h;
+const inside=([a,b])=>a>marco[0]&&a<marco[0]+marco[2]&&b>marco[1]&&b<marco[1]+marco[3];
 c.onpointerdown=e=>{const p=pos(e);if(inside(p)){drag=p;c.setPointerCapture(e.pointerId)}};
 c.onpointermove=e=>{const p=pos(e);c.style.cursor=drag||inside(p)?'move':'default';if(drag){ox+=p[0]-drag[0];oy+=p[1]-drag[1];drag=p;draw()}};
 c.onpointerup=c.onpointercancel=()=>{drag=null;luego()};
